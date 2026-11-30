@@ -1,7 +1,7 @@
-"""Fig. 24: the minimum of the tree-level Higgs-singlet potential along an elliptical contour in the
+"""Fig. 4: the minimum of the tree-level Higgs-singlet potential along an elliptical contour in the
 (Omega_H, Omega_S) plane, at fixed mu_H^2 = mu_S^2 = 2, kappa = 0.1.
 
-  - Top left: the phase map of the (Omega_H, Omega_S) plane (as Fig. 21) with the contour, a dot at its start
+  - Top left: the phase map of the (Omega_H, Omega_S) plane (as Fig. 2) with the contour, a dot at its start
     (theta = 0) and an arrow showing its direction.
   - The other panels, against theta along the contour: V_min, and its first and second derivatives projected on the
     unit tangent of the contour, t.grad V_min and t^T Hess(V_min) t (exact, from nearcrit/singlet_tree.py). As V_min is
@@ -32,8 +32,8 @@ from nearcrit.style import LINEWIDTH_IN, set_ticks, set_xlabel_right, set_ylabel
 
 style.use()
 
-CONTOUR_COLOR = "C3"  # as in Figs. 13 and 18
-# Transition lines in the panels against theta, as in Fig. 18 (thinner than on the phase map).
+CONTOUR_COLOR = "C3"  # as in Figs. 13 and 19 of part 1
+# Transition lines in the panels against theta, as in Fig. 19 of part 1 (thinner than on the phase map).
 THETA_TRANSITION_LW = 1.0
 THETA_TICK_LABELS = {-1: r"$-\pi/2$", 0: r"$0$", 1: r"$\pi/2$", 2: r"$\pi$", 3: r"$3\pi/2$"}
 

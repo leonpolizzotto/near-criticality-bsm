@@ -1,8 +1,7 @@
 # Paper source and local working files (not part of the public repo)
 Paper_Draft_*.pdf
 *.tex
-fig_names.txt
-PHASE1_REPORT.md
+fig_names*.txt
 # Reference copies of the original figures and caches, used only to verify this repo
 baseline/
 # Generated figures

@@ -1,10 +1,10 @@
-"""Figs. 17 and 19: two contours joining the same two points of the (a, b) plane of the potential (4.19), passing
+"""Figs. 17 and 18: two contours joining the same two points of the (a, b) plane of the potential (4.19), passing
 above and below the critical point.
 
-Fig. 17: the phase diagram, y_min, E0 and its first three derivatives along the contours.
-Fig. 19: the potential at points along each contour.
+Fig. 17: the potential at points along each contour.
+Fig. 18: the phase diagram, x_min, E0 and its first three derivatives along the contours.
 
-Writes output/1d_example_running_crossover.pdf and output/1d_example_running_crossover_potentials.pdf."""
+Writes output/1d_example_running_crossover_potentials.pdf and output/1d_example_running_crossover.pdf."""
 import sys
 from pathlib import Path
 
@@ -106,7 +106,7 @@ axesCO = plt.figure(figsize=(LINEWIDTH_IN, GS_HEIGHT_IN)).subplot_mosaic(
 figCO = axesCO["PD"].figure
 axPD, axY, axE, axdE, axddE, axdddE = (axesCO[k] for k in ("PD", "y", "E", "dE", "ddE", "dddE"))
 draw_crossover_phase_diagram(axPD)
-panels_CO = ((axY, y_CO, r"$y_\text{min}$"), (axE, E0_CO, r"$E_0$"), (axdE, dE_CO, r"$\hat t\cdot\nabla E_0$"),
+panels_CO = ((axY, y_CO, r"$x_\text{min}$"), (axE, E0_CO, r"$E_0$"), (axdE, dE_CO, r"$\hat t\cdot\nabla E_0$"),
              (axddE, ddE_CO, r"$\hat t^{\mathsf{T}}\,\nabla^2 E_0\,\hat t$"),
              (axdddE, dddE_CO, r"$(\hat t\cdot\nabla)^3 E_0$"))
 for ax, values, label in panels_CO:
@@ -243,8 +243,8 @@ for r, row in enumerate(CO_PANELS):
             set_ylabel_top(ax, r"$V$")
             ax.yaxis.set_label_coords(-0.12, 1.0)
             ax.text(-0.3, 1.17, f"Contour {r + 1}", transform=ax.transAxes, ha="left", va="bottom")
-        if (r, c) == (len(CO_PANELS) - 1, len(row) - 1):  # one y label (all panels share their axes)
-            set_xlabel_right(ax, r"$y$")
+        if (r, c) == (len(CO_PANELS) - 1, len(row) - 1):  # one x label (all panels share their axes)
+            set_xlabel_right(ax, r"$x$")
         if c < len(row) - 1:  # arrow to the next panel
             ax.annotate("", xy=(1.12, 0.5), xytext=(1.01, 0.5), xycoords="axes fraction",
                         arrowprops=dict(arrowstyle="-|>", color="0.3", lw=0.8, mutation_scale=7))

@@ -1,6 +1,6 @@
-"""Data for Figs. 31-32: the parameter points of the gallery panels of the radiatively generated phases d, e, g and h,
-which are too thin to pick by hand. Each is the cell of a zoom map (data/loop_zoom.npz, data/loop_zoom_signs.npz)
-farthest from the boundary of its phase.
+"""Data for Figs. 11-12 of part 2: the parameter points of the gallery panels of the radiatively generated phases d, e,
+g and h, which are too thin to pick by hand. Each is the cell of a zoom map (data/loop_zoom.npz,
+data/loop_zoom_signs.npz) farthest from the boundary of its phase.
 
 Writes data/loop_gallery_points.npz (a few seconds).
 """

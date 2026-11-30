@@ -1,14 +1,14 @@
-"""Figs. 25-29: phase diagrams of the RG-improved one-loop Higgs-singlet potential in the tree-level (Omega_H, Omega_S)
+"""Figs. 5-9: phase diagrams of the RG-improved one-loop Higgs-singlet potential in the tree-level (Omega_H, Omega_S)
 plane, rows kappa = 0.25, 0.5, 1 and columns r = mu_S^2 / mu_H^2 = 0.5, 1, 2 (with the signs given below), each panel
 over 0 < |Omega_H|, |Omega_S| < 2 in the quadrant sign(Omega) = sign(kappa) sign(mu_S^2) where lambda_H, lambda_S > 0.
 
-Fig. 25: mu_S^2 > 0, kappa > 0.
-Fig. 26: the same, zoomed in on the tree-level corner Omega_H = Omega_S = 1 (0.7 < Omega_H < 1.1,
+Fig. 5: mu_S^2 > 0, kappa > 0.
+Fig. 6: the same, zoomed in on the tree-level corner Omega_H = Omega_S = 1 (0.7 < Omega_H < 1.1,
          0.96 < Omega_S < 1.14), where the radiatively generated potential phase d appears. The window is not square in
          Omega, so the panels are stretched; the tick labels give the scale.
-Fig. 27: mu_S^2 > 0, kappa < 0.
-Fig. 28: mu_S^2 < 0, kappa < 0.
-Fig. 29: mu_S^2 < 0, kappa > 0.
+Fig. 7: mu_S^2 > 0, kappa < 0.
+Fig. 8: mu_S^2 < 0, kappa < 0.
+Fig. 9: mu_S^2 < 0, kappa > 0.
 
 Reads data/loop_grid_rg*.npz and data/loop_corner.npz (made by compute/loop_phase_maps.py). Writes
 output/loop_phase_grid_sm_rg{,_kneg,_kneg_mSneg,_mSneg}.pdf and output/loop_phase_corner_sm_rg.pdf.
@@ -28,12 +28,12 @@ style.use()
 MADE_BY = "compute/loop_phase_maps.py"
 # (data file, sign of kappa, sign of mu_S^2, output, ticks); the quadrant with Omega < 0 is ticked at -1 and 0
 GRIDS = [
-    ("loop_grid_rg.npz", 1, 1, "loop_phase_grid_sm_rg.pdf", None),                            # Fig. 25
-    ("loop_grid_rg_kneg.npz", -1, 1, "loop_phase_grid_sm_rg_kneg.pdf", ([-1, 0], [-1, 0])),     # Fig. 27
-    ("loop_grid_rg_kneg_mSneg.npz", -1, -1, "loop_phase_grid_sm_rg_kneg_mSneg.pdf", None),     # Fig. 28
-    ("loop_grid_rg_mSneg.npz", 1, -1, "loop_phase_grid_sm_rg_mSneg.pdf", ([-1, 0], [-1, 0])),   # Fig. 29
+    ("loop_grid_rg.npz", 1, 1, "loop_phase_grid_sm_rg.pdf", None),                            # Fig. 5
+    ("loop_grid_rg_kneg.npz", -1, 1, "loop_phase_grid_sm_rg_kneg.pdf", ([-1, 0], [-1, 0])),     # Fig. 7
+    ("loop_grid_rg_kneg_mSneg.npz", -1, -1, "loop_phase_grid_sm_rg_kneg_mSneg.pdf", None),     # Fig. 8
+    ("loop_grid_rg_mSneg.npz", 1, -1, "loop_phase_grid_sm_rg_mSneg.pdf", ([-1, 0], [-1, 0])),   # Fig. 9
 ]
-CORNER_TICKS = ([0.8, 1.0], [1.0, 1.1])                                                        # Fig. 26
+CORNER_TICKS = ([0.8, 1.0], [1.0, 1.1])                                                        # Fig. 6
 
 if __name__ == "__main__":
     for name, kappa_sign, r_sign, output, ticks in GRIDS:

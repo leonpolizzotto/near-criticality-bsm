@@ -1,5 +1,5 @@
 """One-loop phase maps of the Higgs-singlet model in the tree-level (Omega_H, Omega_S) plane: their computation,
-labelling and drawing (Figs. 25-36).
+labelling and drawing (part 2, Figs. 5-16).
 
 Model: H is the SM Higgs doublet (3 Goldstones) and S a real doublet, i.e. an O(2) multiplet with 1 Goldstone,
 
@@ -7,7 +7,7 @@ Model: H is the SM Higgs doublet (3 Goldstones) and S a real doublet, i.e. an O(
 
 plus the one-loop MS-bar Coleman-Weinberg potential with the two scalars, their Goldstones, W, Z and the top,
 RG-improved: evaluated at the field-dependent scale mu^2 = M_t^2 + H^2 + S^2, with all couplings run there at one loop
-(see singlet_loop.py). The SM couplings are the MS-bar values at mu = M_t used for Fig. 7 (g = 0.64779,
+(see singlet_loop.py). The SM couplings are the MS-bar values at mu = M_t used for Fig. 21 of part 1 (g = 0.64779,
 g' = 0.35830, g_3 = 1.1666, y_t = 0.93690), and masses are in units of |mu_H| = M_h / sqrt(2) = 88.5 GeV. At each
 point (Omega_H, Omega_S) the couplings are lambda_H = kappa Omega_H / (2 r), lambda_S = kappa r Omega_S / 2, with
 r = mu_S^2 / mu_H^2. The SM value lambda_H = 0.126 sits at Omega_H = 2 r 0.126 / kappa.
@@ -57,7 +57,7 @@ from nearcrit.style import (
 )
 
 # --- Physical inputs -------------------------------------------------------------------------------------------
-MH, MT = 125.15, 173.34                 # GeV, as in Fig. 7
+MH, MT = 125.15, 173.34                 # GeV, as in Fig. 21 of part 1
 MU_H = MH / np.sqrt(2.0)                # |mu_H| in GeV: the unit of mass
 MU = MT / MU_H                          # renormalization scale mu = M_t
 CUTOFF_GEV = 1.0e4                      # Lambda: extrema are searched in H^2 + S^2 <= Lambda^2
@@ -155,7 +155,7 @@ FULL_WINDOW = ((0.0, OMEGA_MAX), (0.0, OMEGA_MAX))
 AUTO_TILE = 8
 AUTO_N = 80
 REFINE_RG = {
-    # phase e (Fig. 30 (a)): the strip between the NGS edge and the fold, about one cell wide
+    # phase e (part 2, Fig. 10 (a)): the strip between the NGS edge and the fold, about one cell wide
     # (fine cells 0.00016 across, where the NGS edge, the first-order line and the fold come within 0.0006)
     (1.0, 2.0): [dict(inset=((0.0875, 0.1375), (1.15, 2.0)), n=(480, 140))],
     # its mirror for mu_S^2 < 0: phase g (Ic plus a second H-axis minimum) at Omega < 0
@@ -163,7 +163,8 @@ REFINE_RG = {
 }
 _CELL = OMEGA_MAX / NGRID
 
-# Zoom windows on the radiatively generated phases, at full panel resolution (Fig. 30, and the maps of Figs. 31-36).
+# Zoom windows on the radiatively generated phases, at full panel resolution (part 2: Fig. 10, and the maps of Figs.
+# 11-16).
 NZOOM = 160
 # (kappa, r): window ((Omega_H range), (Omega_S range)), ticks (Omega_H, Omega_S)
 ZOOMS = {
@@ -461,7 +462,7 @@ def label_panels(panels):
     return labelled, new_letters
 
 
-# --- Gallery points (Figs. 31-32) ---------------------------------------------------------------------------
+# --- Gallery points (part 2, Figs. 11-12) -------------------------------------------------------------------
 # label: (kappa, r, Omega_H, Omega_S, expected structure, expected quantum phase ('NGS' = no ground state below
 # Lambda)). Chosen as the grid cell farthest from the phase's boundary; None = taken from the zoom maps
 # (compute/loop_gallery_points.py).
@@ -660,7 +661,7 @@ def draw_panel(ax, panel, Q, P, r, kappa, ticks=None, fines=()):
         grown = ((max(a - e, h0), min(b + e, h1)), (max(c - e, s0), min(d + e, s1)))
         _draw_map(ax, fine, Qf, Pf, _rect_path([fine["inset"]]), clip_fills=_rect_path([grown]))
 
-    # Tree-level boundaries (as in Fig. 21, mu_H^2 > 0), drawn exactly.
+    # Tree-level boundaries (as in part 2, Fig. 2, mu_H^2 > 0), drawn exactly.
     tree = dict(color=TREE_LINE_STYLE["colors"], lw=TREE_LINE_STYLE["linewidths"], ls=TREE_LINE_STYLE["linestyles"],
                 zorder=3)
     for xs, ys in tree_lines(np.sign(kappa), np.sign(r), window):

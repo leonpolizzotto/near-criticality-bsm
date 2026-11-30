@@ -20,10 +20,10 @@ plt.rcParams["hatch.linewidth"] = 0.3
 
 
 # Gallery of the potential phases of the single log potential V = -a x^2 + c x^4 ln x (as c V4p8(x, a/c)), named as
-# above: for c > 0 by the ground state phase (0 or II) and the number of extrema at x > 0, for c < 0 NGS and that number.
+# above: for c > 0 by the ground state phase (I or II) and the number of extrema at x > 0, for c < 0 NGS and that number.
 # The extrema at x > 0 are at the same a/c for either sign of c (where F = a/c), with minima and maxima swapped; x = 0 is
 # a minimum where a < 0. With no ground state (c < 0) every minimum is metastable. The top row (c = 1) is in increasing
-# a/c: 00 (a/c < -e^{-3/2}), 02 (up to the transition at -1/(2e)), II2 (up to 0), II1. The bottom row (c = -1) sits
+# a/c: I0 (a/c < -e^{-3/2}), I2 (up to the transition at -1/(2e)), II2 (up to 0), II1. The bottom row (c = -1) sits
 # between them in the same order: NGS0 (a/c < -e^{-3/2}), NGS2 (up to 0), NGS1. II2 and NGS2 are at a/c = -0.15, where
 # the maximum near x = 0 (V ~ 0.004) is not too shallow to see.
 def all_extrema_single_log(r, sign_c):
@@ -37,8 +37,8 @@ def all_extrema_single_log(r, sign_c):
 
 
 gallery_single_log = {  # mosaic label: (a/c, sign of c, potential phase, number of extrema at x > 0)
-    "A": (-0.3, 1, "00", 0),
-    "B": ((r_SP_single_log + r_FO_single_log) / 2, 1, "02", 2),
+    "A": (-0.3, 1, "I0", 0),
+    "B": ((r_SP_single_log + r_FO_single_log) / 2, 1, "I2", 2),
     "C": (-0.15, 1, "II2", 2),
     "D": (0.15, 1, "II1", 1),
     "E": (-0.3, -1, "NGS0", 0),

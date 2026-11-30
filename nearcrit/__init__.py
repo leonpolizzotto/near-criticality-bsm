@@ -1,1 +1,1 @@
-"""Shared code for the figures of "A framework for near-criticality in BSM physics"."""
+"""Shared code for the figures of "Formalizing (near-)criticality in high-energy physics", Parts I and II."""

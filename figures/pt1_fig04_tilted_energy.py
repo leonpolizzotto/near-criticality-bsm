@@ -1,4 +1,4 @@
-"""Fig. 3: the ground state energy of the tilted quartic potential and its first two derivatives in delta.
+"""Fig. 4: the ground state energy of the tilted quartic potential and its first two derivatives in delta.
 
 Writes output/1d_example_tilted_energy.pdf."""
 import sys

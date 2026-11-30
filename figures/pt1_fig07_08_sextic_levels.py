@@ -1,9 +1,9 @@
-"""Figs. 8 and 9: potential phase transitions of a sextic potential that leave the ground state alone.
+"""Figs. 7 and 8: potential phase transitions of a sextic potential that leave the ground state alone.
 
+Fig. 7: a minimum splits in two as mu2 goes through 0 (the second derivative of E1 jumps).
 Fig. 8: two minima swap depth order at delta_c (E1 has a kink, E0 is smooth).
-Fig. 9: a minimum splits in two as mu2 goes through 0 (the second derivative of E1 jumps).
 
-Writes output/1d_example_6_energy_levels_delta.pdf and output/1d_example_6_energy_levels_mu2.pdf.
+Writes output/1d_example_6_energy_levels_mu2.pdf and output/1d_example_6_energy_levels_delta.pdf.
 """
 import sys
 from pathlib import Path

@@ -1,7 +1,7 @@
-"""Figs. 33-36: the ground state of the RG-improved one-loop Higgs-singlet potential along an elliptical contour in the
-tree-level (Omega_H, Omega_S) plane, at fixed r = mu_S^2 / mu_H^2 and kappa: the one-loop version of Fig. 24.
+"""Figs. 13-16: the ground state of the RG-improved one-loop Higgs-singlet potential along an elliptical contour in the
+tree-level (Omega_H, Omega_S) plane, at fixed r = mu_S^2 / mu_H^2 and kappa: the one-loop version of Fig. 4.
 
-  - Top left: the phase map of a panel of Figs. 25-30 (a closer view around the contour if one is given) with the
+  - Top left: the phase map of a panel of Figs. 5-10 (a closer view around the contour if one is given) with the
     contour, a dot at its start (theta = 0) and an arrow showing its direction.
   - The other panels, against theta along the contour: the ground-state energy E_0 = V_min - V(0); the position of
     the global minimum in tree-normalized fields, Hbar = H / sqrt(mu_H^2 / lambda_H) and Sbar = S / sqrt(mu_S^2 /
@@ -11,11 +11,11 @@ tree-level (Omega_H, Omega_S) plane, at fixed r = mu_S^2 / mu_H^2 and kappa: the
     potential phase (hatch) at each point, with lines at the transitions as on the phase map, and gray dash-dot lines
     where a tree-level mass in the loop crosses zero at the minimum (see compute/loop_contours.py).
 
-Fig. 33: r = 1, kappa = 0.5, round the triple point (map: Fig. 25).
-Fig. 34: r = 2, kappa = 0.5, through phase d (I d and III d) (map: zoom (0.5, 2.0)).
-Fig. 35: r = -1, kappa = -1 (map: Fig. 28). E_0 and its derivatives in phase III are 10^3-10^6 times those in phase I,
+Fig. 13: r = 1, kappa = 0.5, round the triple point (map: Fig. 5).
+Fig. 14: r = 2, kappa = 0.5, through phase d (I d and III d) (map: zoom (0.5, 2.0)).
+Fig. 15: r = -1, kappa = -1 (map: Fig. 8). E_0 and its derivatives in phase III are 10^3-10^6 times those in phase I,
          so the panels against theta are on a symmetric log scale, linear within the size of the values in phase I.
-Fig. 36: r = -0.5, kappa = -0.5, across the first-order line III -> III' of phase h (map: Fig. 30 (c)); the outer
+Fig. 16: r = -0.5, kappa = -0.5, across the first-order line III -> III' of phase h (map: Fig. 10 (c)); the outer
          minimum is ~100 times deeper, so the panels are on a symmetric log scale.
 
 Reads data/loop_contour_<name>.npz (made by compute/loop_contours.py) and the phase maps (compute/loop_phase_maps.py).

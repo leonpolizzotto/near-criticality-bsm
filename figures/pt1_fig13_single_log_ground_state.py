@@ -54,7 +54,7 @@ def plot_single_log_ground_state(r_lim, c_contour, filename, a_lim=(-0.4, 0.3), 
     axPD.axhline(0, color="gray", lw=0.5)
     axPD.plot([0, 0], c_lim, **EXTREMA_LINE_STYLE)  # x = 0 turns from minimum to maximum
     axPD.plot(r_SP_single_log * np.array(c_lim), c_lim, **A_PM_STYLE)  # spinodal: metastable minimum and maximum
-    axPD.plot([0, r_FO_single_log * c_hi], [0, c_hi], color="k", lw=1.5)  # first order, 0 <-> II
+    axPD.plot([0, r_FO_single_log * c_hi], [0, c_hi], color="k", lw=1.5)  # first order, I <-> II
     axPD.plot(a_lim, [0, 0], color="k", lw=1.5)  # c = 0: the edge of the region with no ground state
     # the contour, with a dot at its start and an arrow showing its direction (as draw_contour)
     a_line = c_contour * np.array(r_lim)
@@ -124,7 +124,7 @@ def plot_single_log_ground_state(r_lim, c_contour, filename, a_lim=(-0.4, 0.3), 
     ]
     fig.legend(handles=line_handles, loc="upper center", fontsize=9, frameon=False, ncol=3, handlelength=2.5,
                columnspacing=1.5, bbox_to_anchor=(0.5, 1.0))
-    phase_handles = [Patch(color=single_log_phase_rgb(False), label="0"), Patch(color=single_log_phase_rgb(True), label="II"),
+    phase_handles = [Patch(color=single_log_phase_rgb(False), label="I"), Patch(color=single_log_phase_rgb(True), label="II"),
                      Patch(color=1 - PHASE_ALPHA * (1 - PHASE_COLOR_NGS), label="NGS")]
     fig.legend(handles=phase_handles, loc="upper right", fontsize=9, frameon=False, ncol=3, columnspacing=1.0,
                title="Quantum phase", title_fontsize=9, bbox_to_anchor=(0.42, 1 - 0.28 / height))

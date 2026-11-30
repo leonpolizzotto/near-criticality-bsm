@@ -1,4 +1,4 @@
-"""The running-coupling toy potentials of Sec. 4 and the helpers shared by Figs. 12-20.
+"""The running-coupling toy potentials of Sec. 4 and the helpers shared by Figs. 12-20 of part 1.
 
   - V4p8(x, a/c) = -(a/c) x^2 + x^4 ln x (one-loop dominated, eq. (4.8)); its extrema are where F(x) = a/c.
   - V4p17(y, a, b) = -a y^2 + (b + ln^2 y) y^4 (two-loop dominated, eq. (4.19)); its extrema are where G(y, b) = a,
@@ -446,7 +446,7 @@ FAR_INSET_BOUNDS = [0.63, 0.5, 0.24, 0.45]  # the continuous transition inset wh
 # x2 > e^{-3/4} for -e^{-3/2} < r < 0, and only x2 for r >= 0. x = 0 is a minimum for r < 0 (V ~ -r x^2) and a maximum
 # for r >= 0 (at r = 0, x1 merges into it). At an extremum V = -x^4 (ln x + 1/2), so E(x2) < 0 = E(0) exactly when
 # ln x2 > -1/2, i.e. r > F(e^{-1/2}) = -1/(2e). So:
-# - r = -1/(2e): first-order transition between x = 0 (phase 0) and x2 = e^{-1/2} (phase II): x jumps, and dE0/da = -x^2
+# - r = -1/(2e): first-order transition between x = 0 (phase I) and x2 = e^{-1/2} (phase II): x jumps, and dE0/da = -x^2
 #   jumps from 0 to -1/e.
 # - r = -e^{-3/2} (the minimum of F): x2 and x1 are born together as a metastable minimum and a maximum (a spinodal).
 #   The ground state is x = 0 on both sides, so E0 = 0 is analytic there: a potential phase transition, not a quantum one.
@@ -495,8 +495,8 @@ def single_log_n_extrema(r):
 
 
 def single_log_phase_rgb(in_II, alpha=PHASE_ALPHA):
-    """Colour of quantum phase II (where in_II) or 0 over white, at alpha."""
-    return 1 - alpha * (1 - np.where(np.asarray(in_II)[..., None], PHASE_COLORS[2], PHASE_COLORS[0]))
+    """Colour of quantum phase II (where in_II) or I (x = 0, the single-log name for it) over white, at alpha."""
+    return 1 - alpha * (1 - np.where(np.asarray(in_II)[..., None], PHASE_COLORS[2], PHASE_COLORS[1]))
 
 
 # Extrema of V4p17 at y > 0, for the potential figures below. V4p17' = 2y (G(y, b) - a), so they are the solutions of

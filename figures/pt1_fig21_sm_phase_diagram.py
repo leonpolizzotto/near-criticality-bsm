@@ -1,4 +1,4 @@
-"""Fig. 7: the SM phase diagram (fig. 4 of arXiv:1307.3536) redrawn in terms of the weak-scale couplings: x axis
+"""Fig. 21: the SM phase diagram (fig. 4 of arXiv:1307.3536) redrawn in terms of the weak-scale couplings: x axis
 u = lambda_0 - lambda_c(y0_best), y axis y_0 = y_t(M_t), with lambda_0 = lambda(M_t).
 
 lambda_c(y_0) is the linearised stability bound, eq. (2.42) of the paper; on the x axis it is always evaluated at the
@@ -107,9 +107,13 @@ def plot_weak(data):
                  fontsize=9, arrowprops=dict(arrowstyle="-|>", color="k", lw=0.5, mutation_scale=5), zorder=3)
 
     labels1 = [(0.12, 0.45, "Stability", 0), (-0.05, 1.12, "Instability", 0),
-               (-0.168, 0.62, "No EW vacuum", 90), (-0.075, 0.79, "Metastability", 30)]
+               (-0.168, 0.62, "No EW vacuum", 90)]
     for x, y, s, rot in labels1:
         ax1.text(x, y, s, ha="center", va="center", fontsize=9, rotation=rot)
+    # The metastable band is too thin here for its label, which sits in the stable region with an arrow instead.
+    # It is vertical so that it fits between the u = -10^-1 and -10^-2 lines, which are closer than its width.
+    ax1.annotate("Metastability", xy=(-0.055, 0.895), xytext=(-0.055, 0.45), ha="center", va="center", fontsize=9,
+                 rotation=90, arrowprops=dict(arrowstyle="-|>", color="k", lw=0.5, mutation_scale=5), zorder=3)
     labels2 = [(0.045, 0.89, "Stability", 0), (-0.045, 0.995, "Instability", 0),
                (-0.056, 0.895, "Metastability", 42)]
     for x, y, s, rot in labels2:

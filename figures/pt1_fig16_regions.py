@@ -78,6 +78,12 @@ def plot_regions(fig, ax, x0, a_lim, b_lim, label_positions, tick_b0):
         ax.set_yticks([0, b_CRIT], [r"$0$", r"$b_\text{crit}$"])
     ax.set_xlim(a_lim)
     ax.set_ylim(b_lim)
+    if tick_b0:
+        # b0 sits just above 0: hang the 0 label below its tick and stand the b0 label above its own, so they don't
+        # overlap.
+        label_0, label_b0 = ax.get_yticklabels()[:2]
+        label_0.set_verticalalignment("top")
+        label_b0.set_verticalalignment("bottom")
     set_xlabel_right(ax, r"$a$")
     set_ylabel_top(ax, r"$b$")
 
@@ -96,7 +102,7 @@ A_LIM, B_LIM = (-0.65, 0.65), (-0.65, 0.65)
 LABEL_POSITIONS = [(-0.12, -0.42), (0.42, 0.1), (-0.38, 0.3)]  # of A, B, C
 
 fig, ax = plt.subplots(figsize=(FIG_WIDTH_IN, 2.9))
-legend = plot_regions(fig, ax, HALF_LINEWIDTH_IN / FIG_WIDTH_IN, A_LIM, B_LIM, LABEL_POSITIONS, tick_b0=False)
+legend = plot_regions(fig, ax, HALF_LINEWIDTH_IN / FIG_WIDTH_IN, A_LIM, B_LIM, LABEL_POSITIONS, tick_b0=True)
 fig.tight_layout(rect=(0, 0, HALF_LINEWIDTH_IN / FIG_WIDTH_IN, 1))
 style.savefig(fig, "1d_example_running_regions.pdf")
 r = fig.canvas.get_renderer()

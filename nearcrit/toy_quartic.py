@@ -1,5 +1,5 @@
 """The quartic toy model V = mu2 phi^2 / 2 + lambda phi^4 / 4 (+ delta phi^3 / 3 when tilted): its ground state
-energy and derivatives, its one-loop RG flow, and the drawing helpers shared by Figs. 1-5, 10 and 11."""
+energy and derivatives, its one-loop RG flow, and the drawing helpers shared by Figs. 1-5, 9 and 10 of part 1."""
 import numpy as np
 from matplotlib.colors import to_rgb
 

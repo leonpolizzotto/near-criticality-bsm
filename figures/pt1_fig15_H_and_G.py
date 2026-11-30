@@ -1,4 +1,4 @@
-"""Fig. 15: H(y) (eq. (4.21)) above G_b(y) (eq. (4.20)) for several b; the extrema of G_b are where H = b.
+"""Fig. 15: H(x) (eq. (4.21)) above G_b(x) (eq. (4.20)) for several b; the extrema of G_b are where H = b.
 
 Writes output/1d_example_running_HG_stacked.pdf."""
 import sys
@@ -71,7 +71,7 @@ set_ylabel_top(axH2, r"$H$")
 set_ylabel_top(axG2, r"$G_b$")
 axG2.set_xlim(0, y_HG[-1])
 axG2.set_xticks([0, np.exp(-0.75)], [r"$0$", r"$e^{-3/4}$"])
-set_xlabel_right(axG2, r"$y$")
+set_xlabel_right(axG2, r"$x$")
 figHG.tight_layout(h_pad=0.3)
 figHG.legend(*axG2.get_legend_handles_labels(), loc="upper center", ncol=5, fontsize=9, frameon=False,
              handlelength=1.8, columnspacing=1.0, bbox_to_anchor=(0.5, 1.0))

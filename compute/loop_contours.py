@@ -1,9 +1,9 @@
-"""Data for Figs. 33-36: the ground state of the RG-improved one-loop Higgs-singlet potential along an elliptical contour
-in the tree-level (Omega_H, Omega_S) plane, at fixed r = mu_S^2 / mu_H^2 and kappa: along the contour, the quantum and
-potential phase, the transitions between them, the ground-state energy E_0 = V_min - V(0), the position of the global
-minimum, and the first three derivatives of E_0 projected on the unit tangent t of the contour, (t.grad)^n E_0 for
-n = 1, 2, 3 (derivatives in Omega). A first-order transition is a jump in the first derivative, a second-order one a
-jump in the second only.
+"""Data for Figs. 13-16 of part 2: the ground state of the RG-improved one-loop Higgs-singlet potential along an
+elliptical contour in the tree-level (Omega_H, Omega_S) plane, at fixed r = mu_S^2 / mu_H^2 and kappa: along the
+contour, the quantum and potential phase, the transitions between them, the ground-state energy E_0 = V_min - V(0), the
+position of the global minimum, and the first three derivatives of E_0 projected on the unit tangent t of the contour,
+(t.grad)^n E_0 for n = 1, 2, 3 (derivatives in Omega). A first-order transition is a jump in the first derivative, a
+second-order one a jump in the second only.
 
 How it is computed:
   - The global minimum at every point of the contour from the full search of loop_phase_map (as the phase maps).
@@ -62,26 +62,26 @@ JUMP_TOL = 0.02          # relative jump of the ground state (in tree-normalized
 
 # name: the panel (r, kappa) and the ellipse Omega = centre + semi * (cos, sin) theta, over theta_lim (theta = 0 to 2 pi
 # unless it starts on a boundary). newton_iter: Newton steps for the minimum at the stencil points (default 40).
-# r1_k05 (Fig. 33): around the loop-level triple point (Omega_H, Omega_S) ~ (0.9, 1.0), wide enough to miss the wedge
+# r1_k05 (Fig. 13): around the loop-level triple point (Omega_H, Omega_S) ~ (0.9, 1.0), wide enough to miss the wedge
 #   of phase d there (within ~0.05 of it) and to stay clear of NGS (Omega_H < 0.22). theta = 0 is close to the
 #   II -> III line, so the contour starts a little before it. At theta ~ pi it crosses the I b -> I a line at
 #   Omega_H = 0.4. Phase d continues along that line as a strip that narrows quickly away from the wedge (about 3e-4
 #   wide in Omega_S at Omega_H = 0.7, 5e-7 at 0.4). It comes from the top loop's H^4 ln H^2 near the S axis, where
 #   the tree-level mixed extremum is a saddle. The strip lies within SIDE_DTHETA of the transition, so the contour
 #   shows a single potential transition b -> a there, and the script warns that one side of it is d.
-# r2_k05_zoom (Fig. 34): through phase d, the radiatively generated mixed minimum-saddle pair of the zoom (0.5, 2.0).
+# r2_k05_zoom (Fig. 14): through phase d, the radiatively generated mixed minimum-saddle pair of the zoom (0.5, 2.0).
 #   It crosses the d wedge (I d and III d, split by the first-order line) at Omega_S ~ 1.04, where it is still wide,
 #   and the thin I d strip above Omega_S ~ 1.006 on the way back, and goes round both corners on Omega_S ~ 1.006
 #   (Omega_H ~ 0.85 and 0.895).
-# rm1_km1 (Fig. 35): r = -1, kappa = -1 (Fig. 28) round the corner where the second-order line III c -> I c
+# rm1_km1 (Fig. 15): r = -1, kappa = -1 (Fig. 8) round the corner where the second-order line III c -> I c
 #   (Omega_H ~ 0.98) meets the first-order line I -> III f (to (2, 0.42)), through III c, the radiatively generated
 #   phase f (a mixed minimum-saddle pair) and the thin I f strip next to the first-order line, at least ~0.03 from the
 #   edge of NGS. Phase III is held up by the loops only here, along a nearly flat direction (Omega_H Omega_S ~ 1 with
 #   kappa < 0), so its minimum is far out (H, S up to ~20 |mu_H|) and E_0 and its derivatives there are up to
 #   10^3-10^6 times those in phase I.
-# rm05_km05_zoom (Fig. 36; newton_iter: the outer minimum lies in a narrow, nearly flat valley, where Newton converges
+# rm05_km05_zoom (Fig. 16; newton_iter: the outer minimum lies in a narrow, nearly flat valley, where Newton converges
 #   slowly; 40 steps left relative gradients up to ~1e-1 at the stencil points): r = -0.5, kappa = -0.5, panel (c) of
-#   Fig. 30: across the first-order line III -> III' (the ground state jumps to a second, outer mixed minimum, phase h)
+#   Fig. 10: across the first-order line III -> III' (the ground state jumps to a second, outer mixed minimum, phase h)
 #   twice, through the thin III h strip on its III side (the outer minimum metastable), at least ~4e-4 in Omega_H
 #   (~13 cells) from the edge of NGS. The bands run nearly along Omega_S, so the ellipse is about as tall as it is
 #   wide; the outer minimum is ~100 times deeper.

@@ -1,16 +1,16 @@
-"""Data for Figs. 25-36: the RG-improved one-loop phase maps of the Higgs-singlet model (physics, conventions and
-method in nearcrit/loop_maps.py).
+"""Data for Figs. 5-16 of part 2: the RG-improved one-loop phase maps of the Higgs-singlet model (physics, conventions
+and method in nearcrit/loop_maps.py).
 
-  data/loop_grid_rg.npz             Fig. 25: rows kappa = 0.25, 0.5, 1, columns r = mu_S^2 / mu_H^2 = 0.5, 1, 2,
+  data/loop_grid_rg.npz             Fig. 5: rows kappa = 0.25, 0.5, 1, columns r = mu_S^2 / mu_H^2 = 0.5, 1, 2,
                                     each over 0 < Omega_H, Omega_S < 2 on a 160 x 160 grid, with finer insets
                                     (REFINE_RG) where a phase is narrower than a grid cell.
-  data/loop_grid_rg_kneg.npz        Fig. 27: the same |kappa| and r with kappa < 0, in the quadrant
-  data/loop_grid_rg_mSneg.npz       Fig. 29: ... with mu_S^2 < 0,     sign(Omega) = sign(kappa) sign(mu_S^2)
-  data/loop_grid_rg_kneg_mSneg.npz  Fig. 28: ... with both,           where lambda_H, lambda_S > 0; these three
+  data/loop_grid_rg_kneg.npz        Fig. 7: the same |kappa| and r with kappa < 0, in the quadrant
+  data/loop_grid_rg_mSneg.npz       Fig. 9: ... with mu_S^2 < 0,     sign(Omega) = sign(kappa) sign(mu_S^2)
+  data/loop_grid_rg_kneg_mSneg.npz  Fig. 8: ... with both,           where lambda_H, lambda_S > 0; these three
                                     get finer insets around every short piece of line (AUTO_REFINE).
-  data/loop_corner.npz              Fig. 26: the 3 x 3 panels over 0.7 < Omega_H < 1.1, 0.96 < Omega_S < 1.14.
-  data/loop_zoom.npz                the zoom windows ZOOMS (Figs. 30, 34 and the gallery points).
-  data/loop_zoom_signs.npz          the zoom windows ZOOMS_SIGNS (Figs. 30, 36 and the gallery points).
+  data/loop_corner.npz              Fig. 6: the 3 x 3 panels over 0.7 < Omega_H < 1.1, 0.96 < Omega_S < 1.14.
+  data/loop_zoom.npz                the zoom windows ZOOMS (Figs. 10, 14 and the gallery points).
+  data/loop_zoom_signs.npz          the zoom windows ZOOMS_SIGNS (Figs. 10, 16 and the gallery points).
 
 Each file holds {"key": the settings, "panels": {(kappa, r): panel, (kappa, r, m): refined inset m}}. While a file is
 computed, every panel is saved to data/<name>.partial.npz as soon as it is done, and the file replaces data/<name>.npz
@@ -70,7 +70,7 @@ def finish(path, key, panels):
 
 
 def grid(kappa_sign=1, r_sign=1):
-    """One 3 x 3 grid (Figs. 25, 27-29): the same |kappa| and |r| with these signs, in the quadrant where lambda_H,
+    """One 3 x 3 grid (Figs. 5, 7-9): the same |kappa| and |r| with these signs, in the quadrant where lambda_H,
     lambda_S > 0, with the refined insets."""
     signs = ("_kneg" if kappa_sign < 0 else "") + ("_mSneg" if r_sign < 0 else "")
     path = style.DATA_DIR / f"loop_grid_rg{signs}.npz"
@@ -93,7 +93,7 @@ def grid(kappa_sign=1, r_sign=1):
     for (k, r), fines in REFINE_RG.items():
         if k in kappa_values and r in r_values:
             specs[(k, r)] = [dict(f) for f in fines]
-    if signs:        # Fig. 25 keeps only its manual insets
+    if signs:        # Fig. 5 keeps only its manual insets
         base = {kk: p for kk, p in panels.items() if len(kk) == 2}
         add_outer_ground_states(base, LOOP_RG)
         labelled, _ = label_panels(base)
@@ -116,7 +116,7 @@ def grid(kappa_sign=1, r_sign=1):
 
 
 def corner():
-    """The 3 x 3 panels over CORNER_WINDOW, where the radiatively generated phase d appears (Fig. 26)."""
+    """The 3 x 3 panels over CORNER_WINDOW, where the radiatively generated phase d appears (Fig. 6)."""
     path = style.DATA_DIR / "loop_corner.npz"
     key = dict(W=CORNER_WINDOW, N=NCORNER, R=R_VALUES, K=KAPPA_VALUES, MU=MU, region=L.SEARCH_REGION,
                boundaries="solved-v4", vacuum="Omega", loop={k: v for k, v in LOOP_RG.items()})

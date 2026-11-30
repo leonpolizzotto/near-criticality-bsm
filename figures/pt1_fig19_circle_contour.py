@@ -1,4 +1,4 @@
-"""Fig. 18: the ground state of the potential (4.19) along the circle a^2 + b^2 = 0.6^2 around the origin.
+"""Fig. 19: the ground state of the potential (4.19) along the circle a^2 + b^2 = 0.6^2 around the origin.
 
 Writes output/1d_example_running_E0_circle.pdf."""
 import sys
@@ -74,7 +74,7 @@ def plot_ground_state_along(a_c, b_c, A, B, title, filename, color, ls, other_co
     # number of extrema changes, and black lines at the ground state transitions (solid: first order, dashed:
     # continuous). The Widom line is not drawn (only the colour fade follows it); its crossings are printed.
     contour_colors = phase_color(y_min, P, b)
-    panels = ((axY, y_min, r"$y_\text{min}$"), (axE, E0, r"$E_0$"), (axdE, dE, r"$\hat t\cdot\nabla E_0$"),
+    panels = ((axY, y_min, r"$x_\text{min}$"), (axE, E0, r"$E_0$"), (axdE, dE, r"$\hat t\cdot\nabla E_0$"),
               (axddE, ddE, r"$\hat t^{\mathsf{T}}\,\nabla^2 E_0\,\hat t$"),
               (axdddE, dddE, r"$(\hat t\cdot\nabla)^3 E_0$"))
     for ax, values, label in panels:

@@ -1,4 +1,4 @@
-"""Drawing of Higgs-singlet phase maps, shared by the tree-level (Figs. 21, 22, 24) and loop-level (Figs. 25-36)
+"""Drawing of Higgs-singlet phase maps, shared by the tree-level (part 2, Figs. 2-4) and loop-level (part 2, Figs. 5-16)
 figures: the colour is the quantum phase and the gray hatch the potential phase (the letter a, b, c; the quantum phase
 0 contains a single potential phase and is not hatched). Quantum phase transitions are black, solid for first order
 and dashed for second order; potential phase transitions that are not quantum ones are purple. The keys sit below the
@@ -21,7 +21,7 @@ from nearcrit.style import region_color
 _SHADE = {label: PHASE_COLORS[code] for code, label in PHASE_LABELS.items()}
 QUANTUM_COLORS = {"0": _SHADE["0"], "I": _SHADE["Ib"], "II": _SHADE["IIb"], "III": _SHADE["IIIb"]}
 NGS_COLOR = "gray"
-HATCH_COLOR = "0.5"  # gray hatching with boxed legend handles, as in Figs. 13-20
+HATCH_COLOR = "0.5"  # gray hatching with boxed legend handles, as in Figs. 13-20 of part 1
 # Potential phases by their letter within the quantum phase (lines only, since dot hatches come out black).
 HATCHES = {"a": "///", "b": "\\\\\\", "c": "---"}
 # Potential phase transitions that are not quantum phase transitions, as A_PM_STYLE in toy_running.py.
@@ -107,5 +107,5 @@ def add_legends(fig, y0, ngs=True, quantum_phases=("0", "I", "II", "III"), gap_i
     return y_t + h_t
 
 
-# Hatch settings for these figures (used as plt.rc_context(HATCH_RC)): thin gray lines, as in Figs. 13-20.
+# Hatch settings for these figures (used as plt.rc_context(HATCH_RC)): thin gray lines, as in Figs. 13-20 of part 1.
 HATCH_RC = {"hatch.linewidth": 0.3, "hatch.color": HATCH_COLOR}

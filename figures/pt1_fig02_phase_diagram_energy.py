@@ -1,4 +1,4 @@
-"""Fig. 4: the phase diagram of the quartic toy model, and its ground state energy and first two derivatives in mu2.
+"""Fig. 2: the phase diagram of the quartic toy model, and its ground state energy and first two derivatives in mu2.
 
 Writes output/1d_example_phase_diagram_energy.pdf."""
 import sys

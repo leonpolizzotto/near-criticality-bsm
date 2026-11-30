@@ -1,4 +1,4 @@
-"""Fig. 23: the tree-level Higgs-singlet potential in each potential phase: our version of Fig. 2 of Enguita et al.
+"""Fig. 1: the tree-level Higgs-singlet potential in each potential phase: our version of Fig. 2 of Enguita et al.
 (arXiv:2503.03825), in our phase names (0, Ia, ..., IIIc).
 
 Each panel is the potential over the plane of normalized fields x = |H|/v_0, y = |S|/w_0, with the curves where

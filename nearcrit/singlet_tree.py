@@ -57,7 +57,7 @@ def is_bounded_below_lambda(lambdaH, lambdaS, kappa):
 def is_bounded_below_Omega(OmegaH, OmegaS, muH2, muS2, kappa):
     """Eqs. (16)-(17) as a mask over the (OmegaH, OmegaS) plane at fixed (mus, kappa).
 
-    Here it genuinely is a per-point condition, and it is what carves Fig. 1 into its
+    Here it genuinely is a per-point condition, and it is what carves Fig. 2 of part 2 into its
     accessible and inaccessible regions: lambdaH > 0 forces sign(OmegaH) =
     sign(muH2 muS2 kappa) and likewise for OmegaS, which empties two quadrants, while
     lambdaH lambdaS > kappa^2/4 for kappa < 0 reduces to OmegaH OmegaS > 1."""

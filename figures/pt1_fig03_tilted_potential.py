@@ -1,4 +1,4 @@
-"""Fig. 2: the tilted quartic potential (with a phi^3 term) across the first-order transition at delta = 0.
+"""Fig. 3: the tilted quartic potential (with a phi^3 term) across the first-order transition at delta = 0.
 
 Writes output/1d_example_tilted.pdf."""
 import sys

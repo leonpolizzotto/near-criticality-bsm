@@ -1,9 +1,9 @@
-"""Figs. 21 and 22: tree-level phase atlases of the Higgs-singlet model.
+"""Figs. 2 and 3: tree-level phase atlases of the Higgs-singlet model.
 
-Fig. 21: the (Omega_H, Omega_S) plane, one panel per sign of (mu_H^2, mu_S^2). In this section lambda_H, lambda_S > 0,
+Fig. 2: the (Omega_H, Omega_S) plane, one panel per sign of (mu_H^2, mu_S^2). In this section lambda_H, lambda_S > 0,
 so Omega_H and Omega_S have the same sign: the two quadrants where they do not are left white. Within the other two,
 the region where the potential is unbounded below (Omega_H Omega_S < 1 with kappa < 0) is No Ground State (NGS), gray.
-Fig. 22: the (mu_H^2, mu_S^2) plane, one panel per sign of kappa, at lambda_H = 0.3, lambda_S = 0.7, |kappa| = 0.5.
+Fig. 3: the (mu_H^2, mu_S^2) plane, one panel per sign of kappa, at lambda_H = 0.3, lambda_S = 0.7, |kappa| = 0.5.
 The boundaries are rays from the origin whose angles depend on these values.
 
 Writes output/tree_phase_atlas_Omega.pdf and output/tree_phase_atlas_mu.pdf.

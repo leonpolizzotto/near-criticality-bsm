@@ -59,6 +59,6 @@ for ax, (a, b, phase, n) in zip(axesGal.flat, gallery):
 for ax in axesGal[:, 0]:
     set_ylabel_top(ax, r"$V$")
 for ax in axesGal[-1, :]:
-    set_xlabel_right(ax, r"$y$")
+    set_xlabel_right(ax, r"$x$")
 figGal.tight_layout()
 style.savefig(figGal, "1d_example_running_gallery.pdf")

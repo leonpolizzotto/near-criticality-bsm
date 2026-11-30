@@ -1,9 +1,9 @@
 """Gallery of the potential phases of the RG-improved one-loop Higgs-singlet potential that do not exist at tree
-level: the loop analogue of Fig. 23. Two figures, one panel per phase, each at a parameter
+level: the loop analogue of Fig. 1. Two figures, one panel per phase, each at a parameter
 point well inside it in the phase maps (PANELS below; the point is re-classified when the script runs, and the
 script stops if it is not in the phase it is labelled with):
 
-  - Fig. 31, loop_gallery_gs_sm_rg.pdf: the phases with a ground state, from Figs. 25-30.
+  - Fig. 11, loop_gallery_gs_sm_rg.pdf: the phases with a ground state, from Figs. 5-10.
       Id, IIId   origin max, H-axis min, S-axis saddle, and a mixed min-saddle pair; ground state on the H axis
                  (Id) or at the mixed minimum (IIId). Tree phase Ib plus a radiatively generated pair.
       Ie, I'e    origin max, H axis min-saddle-min, S-axis saddle: Ib plus a second, radiatively generated H-axis
@@ -17,8 +17,8 @@ script stops if it is not in the phase it is labelled with):
                  minimum and a saddle; the ground state is the inner (IIIh) or the outer (III'h) mixed minimum.
       IIIi       mu_S^2 > 0, kappa < 0: the same for IIIa (origin max, saddles on both axes). Phase i is a sliver
                  (about 1e-4 wide in Omega_S) along the NGS edge at kappa = -0.5, r = 1, too thin to see in
-                 Fig. 27; the ground state there is the inner or the outer mixed minimum.
-  - Fig. 32, loop_gallery_ngs_sm_rg.pdf: the NGS potentials.
+                 Fig. 7; the ground state there is the inner or the outer mixed minimum.
+  - Fig. 12, loop_gallery_ngs_sm_rg.pdf: the NGS potentials.
       NGS_...    V on the disk |H|^2 + |S|^2 <= Lambda^2 (Lambda = 10 TeV) has a local minimum on its edge: a
                  valley of V crosses the cutoff with V still falling outward, so there is no ground state below
                  Lambda (in the panels: the light, low-V region along the H axis at the right edge); the subscript
@@ -31,7 +31,7 @@ script stops if it is not in the phase it is labelled with):
                  off-axis one (tree phase IIb plus the barrier); it is not shown separately.
 
 Each panel shows the potential over (|H|/v_0, |S|/w_0), with v_0^2 = mu_H^2/lambda_H and w_0^2 = |mu_S^2|/lambda_S
-(the tree-level VEVs where they exist), as in Fig. 23. Each panel is focused on its own extrema, so the ranges differ from panel
+(the tree-level VEVs where they exist), as in Fig. 1. Each panel is focused on its own extrema, so the ranges differ from panel
 to panel (see the ticks): an axis is linear from 0 to a bit past the outermost extremum when they all lie within
 twice the tree VEV, and symlog (linear up to 1, logarithmic beyond) out to 1.8 times the outermost one when they
 span more, as for the large-field barriers and minima. No axis goes past the cutoff Lambda except in Ie, I'e and
@@ -89,7 +89,7 @@ FIGURES = [
       ["NGS_S", "NGS_0", None]], (2, 2), 6.5, "loop_gallery_ngs_sm_rg.pdf"),
 ]
 
-# Styles as in Fig. 23.
+# Styles as in Fig. 1.
 CMAP = LinearSegmentedColormap.from_list("V", ["#f4f7fb", "#9db7d5", "#3d6a9e"])
 CONTOUR_COLOR = "#1f3a5c"
 CURVE_STYLE = {"h": dict(color="k", lw=1.2, ls="-"), "s": dict(color="k", lw=1.2, ls="--")}

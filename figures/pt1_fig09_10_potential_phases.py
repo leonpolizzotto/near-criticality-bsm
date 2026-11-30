@@ -1,5 +1,5 @@
-"""Fig. 10: the potential phases of the quartic toy model and the transitions between them.
-Fig. 11: its quantum (colour) and potential (hatch) phase diagram.
+"""Fig. 9: the potential phases of the quartic toy model and the transitions between them.
+Fig. 10: its quantum (colour) and potential (hatch) phase diagram.
 
 Writes output/1d_example_potential_phases.pdf and output/1d_example_potential_phase_diagram.pdf."""
 import sys
@@ -80,7 +80,7 @@ def plot_potential_phase_diagram(fig, ax, x0):
     # No Ground State, so they share a color.
     # Phases 1 and 2 have the same hatch density (the same number of characters), and the legend uses
     # the very same strings.
-    """Fig. 11 on ax: colour = quantum phase, hatch = potential phase, with the two legends to its right
+    """Fig. 10 on ax: colour = quantum phase, hatch = potential phase, with the two legends to its right
     (x0 = their left edge in figure coordinates). Returns the two legends."""
     hatches = ["//", r"\\", "--", "xx"]  # phases 1, 2, NGS0, NGS1
     regions = [

@@ -1,10 +1,10 @@
-"""Fig. 30: zooms of the RG-improved one-loop phase maps onto the first-order jumps to a second, outer minimum at the
+"""Fig. 10: zooms of the RG-improved one-loop phase maps onto the first-order jumps to a second, outer minimum at the
 edge of NGS, too thin to see in the full grids. One row:
-  (a) r = 2, kappa = 1 (Fig. 25): phase e, a second, radiatively generated H-axis minimum, to which the ground state
+  (a) r = 2, kappa = 1 (Fig. 5): phase e, a second, radiatively generated H-axis minimum, to which the ground state
       jumps (I -> I', a first-order transition within quantum phase I) before V runs away below Lambda.
-  (b) r = -2, kappa = 1 at the NGS edge (Fig. 29): phase g, a second H-axis minimum and the jump to it (I -> I'), the
+  (b) r = -2, kappa = 1 at the NGS edge (Fig. 9): phase g, a second H-axis minimum and the jump to it (I -> I'), the
       mirror of (a).
-  (c) r = -0.5, kappa = -0.5 next to the NGS edge (Fig. 28): phase h, a second mixed minimum, to which the ground state
+  (c) r = -0.5, kappa = -0.5 next to the NGS edge (Fig. 8): phase h, a second mixed minimum, to which the ground state
       jumps (III -> III', first order) before V runs away below Lambda.
 The windows are not square in Omega, so the panels are stretched; the tick labels give the scale.
 
