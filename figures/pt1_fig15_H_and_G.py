@@ -33,7 +33,7 @@ def G_extrema_positions(b):
     return np.exp((-3 + np.array([-root, root])) / 4)
 
 
-# One b in each regime and at each critical value, coloured as the a/c values of the first figure.
+# One b in each regime and at each critical value, coloured as the a values of the first figure (Fig. 12).
 b_lines = [
     (b_CRIT + 0.125, r"$b > b_\text{crit}$", "C0", "-"),
     (b_CRIT, r"$b = b_\text{crit}$", "C1", "--"),

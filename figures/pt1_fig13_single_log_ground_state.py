@@ -1,4 +1,5 @@
-"""Fig. 13: the (a, c) phase diagram of the single-log potential (4.8), and the ground state along c = 1.
+"""Fig. 13: the (a, lambda_l) phase diagram of the single-log potential (4.8),
+V / (mu_I^4 / 4) = lambda_l (-a x^2 + x^4 ln x), and the ground state along lambda_l = 1.
 
 Writes output/1d_example_running_1_E0.pdf."""
 import sys
@@ -15,7 +16,7 @@ from nearcrit import style
 from nearcrit.style import LINEWIDTH_IN, set_xlabel_right, set_ylabel_top
 from nearcrit.toy_running import (
     A_PM_STYLE, CONTOUR_COLOR, EXTREMA_LINE_STYLE, GS_HEIGHT_IN, HATCH_COLOR, hatch_legend_handles,
-    N_EXTREMA_HATCHES, PHASE_ALPHA, PHASE_COLOR_NGS, r_FO_single_log, r_SP_single_log, single_log_minima,
+    N_EXTREMA_HATCHES, PHASE_ALPHA, PHASE_COLOR_NGS, a_crit_1st_single_log, a_crit_cont_single_log, single_log_minima,
     single_log_n_extrema, single_log_phase_rgb, TRANSITION_STYLE,
 )
 
@@ -23,63 +24,67 @@ style.use(amsmath=True)
 plt.rcParams["hatch.linewidth"] = 0.3
 
 
-def plot_single_log_ground_state(r_lim, c_contour, filename, a_lim=(-0.4, 0.3), c_lim=(-0.6, 1.3), color=CONTOUR_COLOR,
-                                 n_r=4001):
-    """The (a, c) phase diagram with the line c = c_contour, a / c_contour in r_lim, and the ground state along it."""
+def set_a_ticks(ax):
+    """Ticks at a_crit,cont = -e^{-3/2} (the spinodal), a_crit,1st = F(e^{-1/2}) = -1/(2e) (the transition) and 0, the
+    first two labels pushed apart (they are close), and the a label."""
+    ax.set_xticks([a_crit_cont_single_log, a_crit_1st_single_log, 0],
+                  [r"$a_\text{crit,cont}$", r"$a_\text{crit,1st}$", r"$0$"])
+    ax.get_xticklabels()[0].set_ha("right")
+    ax.get_xticklabels()[1].set_ha("left")
+    set_xlabel_right(ax, r"$a$")
+
+
+def plot_single_log_ground_state(a_range, lam_contour, filename, a_lim=(-0.4, 0.3), lam_lim=(-0.6, 1.3),
+                                 color=CONTOUR_COLOR, n_a=4001):
+    """The (a, lambda_l) phase diagram with the line lambda_l = lam_contour, a in a_range, and the ground state along
+    it."""
     height = GS_HEIGHT_IN - 2.1  # the circle figure without its bottom row
     axes = plt.figure(figsize=(LINEWIDTH_IN, height)).subplot_mosaic([["PD", "x"], ["E", "dE"]])
     fig = axes["PD"].figure
     axPD, axX, axE, axdE = (axes[k] for k in ("PD", "x", "E", "dE"))
 
-    # Phase diagram: wedges between the rays r = a/c = const (exact polygons, not pixels)
-    (a_lo, a_hi), (c_lo, c_hi) = a_lim, c_lim
-    phase_wedges = [
-        ([a_lo, a_hi, a_hi, a_lo], [c_lo, c_lo, 0, 0], 1 - PHASE_ALPHA * (1 - PHASE_COLOR_NGS)),
-        ([0, r_FO_single_log * c_hi, a_lo, a_lo], [0, c_hi, c_hi, 0], single_log_phase_rgb(False)),
-        ([0, a_hi, a_hi, r_FO_single_log * c_hi], [0, 0, c_hi, c_hi], single_log_phase_rgb(True)),
+    # Phase diagram. V = lambda_l V4p8(x, a): the extrema at x > 0 depend on a alone (minima and maxima swap with the
+    # sign of lambda_l), so every boundary is vertical. For lambda_l > 0 the ground state jumps at a_crit,1st; for
+    # lambda_l < 0 there is none (NGS).
+    (a_lo, a_hi), (lam_lo, lam_hi) = a_lim, lam_lim
+    phase_rects = [
+        ((a_lo, a_hi), (lam_lo, 0), 1 - PHASE_ALPHA * (1 - PHASE_COLOR_NGS)),
+        ((a_lo, a_crit_1st_single_log), (0, lam_hi), single_log_phase_rgb(False)),
+        ((a_crit_1st_single_log, a_hi), (0, lam_hi), single_log_phase_rgb(True)),
     ]
-    for a_w, c_w, rgb in phase_wedges:
-        axPD.fill(a_w, c_w, color=rgb, lw=0, zorder=0)
-    # Extrema at x > 0 for c < 0 are the same as for c > 0 (V changes sign), at r = a/c
-    extrema_wedges = [
-        ([0, r_SP_single_log * c_hi, a_lo, a_lo], [0, c_hi, c_hi, 0], 0),
-        ([0, 0, r_SP_single_log * c_hi], [0, c_hi, c_hi], 2),
-        ([0, a_hi, a_hi, 0], [0, 0, c_hi, c_hi], 1),
-        ([0, a_lo, a_lo, 0], [0, 0, c_lo, c_lo], 1),
-        ([0, 0, r_SP_single_log * c_lo], [0, c_lo, c_lo], 2),
-        ([0, r_SP_single_log * c_lo, a_hi, a_hi], [0, c_lo, c_lo, 0], 0),
-    ]
-    for a_w, c_w, n in extrema_wedges:
-        axPD.fill(a_w, c_w, facecolor="none", edgecolor=HATCH_COLOR, hatch=N_EXTREMA_HATCHES[n], lw=0, zorder=0.5)
-    axPD.axhline(0, color="gray", lw=0.5)
-    axPD.plot([0, 0], c_lim, **EXTREMA_LINE_STYLE)  # x = 0 turns from minimum to maximum
-    axPD.plot(r_SP_single_log * np.array(c_lim), c_lim, **A_PM_STYLE)  # spinodal: metastable minimum and maximum
-    axPD.plot([0, r_FO_single_log * c_hi], [0, c_hi], color="k", lw=1.5)  # first order, I <-> II
-    axPD.plot(a_lim, [0, 0], color="k", lw=1.5)  # c = 0: the edge of the region with no ground state
+    extrema_rects = [((a_lo, a_crit_cont_single_log), 0), ((a_crit_cont_single_log, 0), 2), ((0, a_hi), 1)]
+    for (a0, a1), (l0, l1), rgb in phase_rects:
+        axPD.fill([a0, a1, a1, a0], [l0, l0, l1, l1], color=rgb, lw=0, zorder=0)
+    for (a0, a1), n in extrema_rects:
+        axPD.fill([a0, a1, a1, a0], [lam_lo, lam_lo, lam_hi, lam_hi], facecolor="none", edgecolor=HATCH_COLOR,
+                  hatch=N_EXTREMA_HATCHES[n], lw=0, zorder=0.5)
+    axPD.plot([0, 0], lam_lim, **EXTREMA_LINE_STYLE)  # x = 0 turns from minimum to maximum
+    axPD.plot([a_crit_cont_single_log] * 2, lam_lim, **A_PM_STYLE)  # spinodal: metastable minimum and maximum
+    axPD.plot([a_crit_1st_single_log] * 2, [0, lam_hi], color="k", lw=1.5)  # first order, I <-> II
+    axPD.plot(a_lim, [0, 0], color="k", lw=1.5)  # lambda_l = 0: the edge of the region with no ground state
     # the contour, with a dot at its start and an arrow showing its direction (as draw_contour)
-    a_line = c_contour * np.array(r_lim)
-    axPD.plot(a_line, [c_contour, c_contour], color=color, lw=1.5)
-    axPD.plot(a_line[0], c_contour, "o", color=color, ms=3.5, zorder=4)
-    a_arrow = a_line[0] + 0.8 * np.diff(a_line)[0]  # in phase II, clear of the rays
-    axPD.annotate("", xy=(a_arrow, c_contour), xytext=(a_arrow - 1e-3, c_contour),
+    a_line = np.array(a_range)
+    axPD.plot(a_line, [lam_contour, lam_contour], color=color, lw=1.5)
+    axPD.plot(a_line[0], lam_contour, "o", color=color, ms=3.5, zorder=4)
+    a_arrow = a_line[0] + 0.8 * np.diff(a_line)[0]  # in phase II, clear of the boundaries
+    axPD.annotate("", xy=(a_arrow, lam_contour), xytext=(a_arrow - 1e-3, lam_contour),
                   arrowprops=dict(arrowstyle="-|>", color=color, lw=1.5, mutation_scale=10))
-    axPD.set_xticks([0], [r"$0$"])
-    axPD.set_yticks([0, c_contour], [r"$0$", rf"${c_contour:g}$"])
+    set_a_ticks(axPD)
+    axPD.set_yticks([0, lam_contour], [r"$0$", rf"${lam_contour:g}$"])
     axPD.set_xlim(a_lim)
-    axPD.set_ylim(c_lim)
-    set_xlabel_right(axPD, r"$a$")
-    set_ylabel_top(axPD, r"$c$")
+    axPD.set_ylim(lam_lim)
+    set_ylabel_top(axPD, r"$\lambda_\text{l}$")
 
-    # Along the contour, against a/c
-    r = np.linspace(*r_lim, n_r)
-    ground, meta, in_II = single_log_minima(r)
-    scales = (1, c_contour, 1)  # x, E0, dE0/da from x, e0, e0'
-    i_FO = np.searchsorted(r, r_FO_single_log)  # the ground state jumps here
+    # Along the contour, against a: E0 = lambda_l e0(a), dE0/da = lambda_l e0'(a)
+    a = np.linspace(*a_range, n_a)
+    ground, meta, in_II = single_log_minima(a)
+    scales = (1, lam_contour, lam_contour)  # x, E0, dE0/da from x, e0, e0'
+    i_FO = np.searchsorted(a, a_crit_1st_single_log)  # the ground state jumps here
     panels = ((axX, r"$x_\text{min}$"), (axE, r"$E_0$"), (axdE, r"$\partial E_0/\partial a$"))
     for k, (ax, label) in enumerate(panels):
-        ax.plot(np.insert(r, i_FO, np.nan), np.insert(scales[k] * ground[k], i_FO, np.nan), color=color, lw=1.5,
+        ax.plot(np.insert(a, i_FO, np.nan), np.insert(scales[k] * ground[k], i_FO, np.nan), color=color, lw=1.5,
                 zorder=3)
-        ax.plot(np.insert(r, i_FO, np.nan), np.insert(scales[k] * meta[k], i_FO, np.nan), color=color, lw=1.2,
+        ax.plot(np.insert(a, i_FO, np.nan), np.insert(scales[k] * meta[k], i_FO, np.nan), color=color, lw=1.2,
                 ls=(0, (1, 1.5)), zorder=2.5)
         lo, hi = np.nanmin(scales[k] * ground[k]), np.nanmax(scales[k] * ground[k])
         if ax is axE:  # include the metastable minimum, above 0
@@ -94,31 +99,26 @@ def plot_single_log_ground_state(r_lim, c_contour, filename, a_lim=(-0.4, 0.3), 
         else:
             set_ylabel_top(ax, label)
         # Background: phase colour and hatching by the number of extrema, and lines where these change
-        r_edges = np.array([r_lim[0], r_SP_single_log, r_FO_single_log, 0, r_lim[1]])
-        for r_from, r_to in zip(r_edges[:-1], r_edges[1:]):
-            r_mid = 0.5 * (r_from + r_to)
-            ax.axvspan(r_from, r_to, color=single_log_phase_rgb(r_mid > r_FO_single_log), lw=0, zorder=0)
-            ax.axvspan(r_from, r_to, facecolor="none", edgecolor=HATCH_COLOR,
-                       hatch=N_EXTREMA_HATCHES[single_log_n_extrema(r_mid)], lw=0, zorder=0.5)
-        ax.axvline(r_SP_single_log, zorder=1, **A_PM_STYLE)
+        a_edges = np.array([a_range[0], a_crit_cont_single_log, a_crit_1st_single_log, 0, a_range[1]])
+        for a_from, a_to in zip(a_edges[:-1], a_edges[1:]):
+            a_mid = 0.5 * (a_from + a_to)
+            ax.axvspan(a_from, a_to, color=single_log_phase_rgb(a_mid > a_crit_1st_single_log), lw=0, zorder=0)
+            ax.axvspan(a_from, a_to, facecolor="none", edgecolor=HATCH_COLOR,
+                       hatch=N_EXTREMA_HATCHES[single_log_n_extrema(a_mid)], lw=0, zorder=0.5)
+        ax.axvline(a_crit_cont_single_log, zorder=1, **A_PM_STYLE)
         ax.axvline(0, zorder=1, **EXTREMA_LINE_STYLE)
-        ax.axvline(r_FO_single_log, zorder=2, **TRANSITION_STYLE["first"])
+        ax.axvline(a_crit_1st_single_log, zorder=2, **TRANSITION_STYLE["first"])
         ax.axhline(0, color="gray", lw=0.5, zorder=1)
-        ax.set_xlim(r_lim)
+        ax.set_xlim(a_range)
         ax.set_yticks([0], [r"$0$"])
-        # ticks at the spinodal and at the transition, (a/c)_crit = F(e^{-1/2}) = -1/(2e), their labels pushed apart
-        # (they are close)
-        ax.set_xticks([r_SP_single_log, r_FO_single_log, 0], [r"$-e^{-3/2}$", r"$(a/c)_\text{crit}$", r"$0$"])
-        ax.get_xticklabels()[0].set_ha("right")
-        ax.get_xticklabels()[1].set_ha("left")
-        set_xlabel_right(ax, r"$a/c$")
+        set_a_ticks(ax)
     x_top = 1.08 * np.nanmax(ground[0])
     axX.set_ylim(-0.05 * x_top, x_top)
     axX.set_yticks([0, np.exp(-0.5)], [r"$0$", r"$e^{-1/2}$"])  # where x jumps to at the transition
 
     fig.tight_layout(rect=(0, 0, 1, 1 - 0.79 / height))  # the legends take the top 0.79 in
     line_handles = [
-        Line2D([], [], color=color, lw=1.5, label=rf"Contour ($c = {c_contour:g}$)"),
+        Line2D([], [], color=color, lw=1.5, label=rf"Contour ($\lambda_\text{{l}} = {lam_contour:g}$)"),
         Line2D([], [], color=color, lw=1.2, ls=(0, (1, 1.5)), label="Metastable minimum"),
         Line2D([], [], **{**TRANSITION_STYLE["first"], "lw": 1.5}, label="First-order transition"),
     ]

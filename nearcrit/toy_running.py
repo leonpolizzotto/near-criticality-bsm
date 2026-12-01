@@ -1,6 +1,7 @@
 """The running-coupling toy potentials of Sec. 4 and the helpers shared by Figs. 12-20 of part 1.
 
-  - V4p8(x, a/c) = -(a/c) x^2 + x^4 ln x (one-loop dominated, eq. (4.8)); its extrema are where F(x) = a/c.
+  - V4p8(x, a) = -a x^2 + x^4 ln x (one-loop dominated, eq. (4.8) divided by mu_I^4 lambda_l / 4); its extrema are
+    where F(x) = a.
   - V4p17(y, a, b) = -a y^2 + (b + ln^2 y) y^4 (two-loop dominated, eq. (4.19)); its extrema are where G(y, b) = a,
     and those of G where H(y) = b.
 
@@ -17,18 +18,16 @@ from nearcrit.style import set_xlabel_right, set_ylabel_top
 
 
 def F(x):
-    """F(x) = x^2 (4 ln x + 1) / 2 (eq. (4.10)): the extrema of V4p8 are where F = a/c."""
+    """F(x) = x^2 (4 ln x + 1) / 2 (eq. (4.10)): the extrema of V4p8 are where F = a."""
     return (4*np.log(x) + 1) * x**2 / 2
 
 
-def V4p8(x,a_over_c, sign_c=1):
-    """The single-log potential (4.8) divided by its prefactor, -(a/c) x^2 + x^4 ln x (times sign_c)."""
-    if sign_c != 1 and sign_c != -1:
-        raise ValueError("sign_c must be +1 or -1")
-    return (- a_over_c * x**2 + x**4 * np.log(x)) * sign_c
-
-a_over_c_CRIT_1 = 0.0
-a_over_c_CRIT_2 = -np.exp(-1.5)
+def V4p8(x, a, sign_lam=1):
+    """The single-log potential (4.8) divided by mu_I^4 |lambda_l| / 4: (-a x^2 + x^4 ln x) times sign_lam, the sign of
+    lambda_l."""
+    if sign_lam != 1 and sign_lam != -1:
+        raise ValueError("sign_lam must be +1 or -1")
+    return (- a * x**2 + x**4 * np.log(x)) * sign_lam
 
 
 def G(y,b):
@@ -56,14 +55,14 @@ b_CRIT = 5/16
 b0     = 1/16
 
 
-def extrema_positions(a_over_c):
-    """Positions x > 0 of the extrema of V4p8, i.e. the solutions of F(x) = a_over_c (V4p8' = 2x (F - a_over_c)).
+def extrema_positions(a):
+    """Positions x > 0 of the extrema of V4p8, i.e. the solutions of F(x) = a (V4p8' = 2x (F - a)).
 
-    With x = exp((u - 1/2)/2), F(x) = a_over_c becomes u e^u = a_over_c sqrt(e), so u is a branch of the Lambert W
+    With x = exp((u - 1/2)/2), F(x) = a becomes u e^u = a sqrt(e), so u is a branch of the Lambert W
     function: W_0 gives the root above the minimum of F at x = e^{-3/4}, W_{-1} the one below it (real only for
-    a_over_c_CRIT_2 <= a_over_c < 0).
+    a_crit_cont_single_log <= a < 0).
     """
-    z = a_over_c * np.exp(0.5)
+    z = a * np.exp(0.5)
     if np.isclose(z, -np.exp(-1), rtol=0, atol=1e-12):
         return np.array([np.exp(-0.75)])  # branch point: the double root at the minimum of F (rounding gives nan)
     if z < -np.exp(-1):
@@ -436,39 +435,41 @@ PEAK_INSET_LS = (0, (0.01, 2.2))  # dotted (with round caps) border of the peak 
 FAR_INSET_BOUNDS = [0.63, 0.5, 0.24, 0.45]  # the continuous transition inset when there is a peak inset too (axes fractions)
 
 
-# Ground state figure for the single log potential of the first figure, V = c V4p8(x, a/c) = -a x^2 + c x^4 ln x, as the
-# circle figure: the (a, c) phase diagram, and the ground state along a/c at fixed c > 0 (position, E0 and dE0/da; the
-# only quantum transition is first order, so higher derivatives add nothing). For c < 0 V -> -inf at large x: no ground
-# state. For c > 0, E0 = c e0(a/c), so the (a, c) plane is cut into wedges by rays through the origin, and along any line
-# of fixed c, dE0/da = e0'(a/c).
+# Ground state figure for the single log potential of the first figure, V = lambda_l V4p8(x, a) (eq. (4.8) divided by
+# mu_I^4 / 4), as the circle figure: the (a, lambda_l) phase diagram, and the ground state along a at fixed lambda_l > 0
+# (position, E0 and dE0/da; the only quantum transition is first order, so higher derivatives add nothing). For
+# lambda_l < 0 V -> -inf at large x: no ground state. For lambda_l > 0, E0 = lambda_l e0(a), and the extrema depend on a
+# alone, so every boundary in the (a, lambda_l) plane is a vertical line, and along any line of fixed lambda_l,
+# dE0/da = lambda_l e0'(a).
 #
-# Write r = a/c. The extrema at x > 0 are where F(x) = r (first figure): the maximum x1 < e^{-3/4} and the minimum
-# x2 > e^{-3/4} for -e^{-3/2} < r < 0, and only x2 for r >= 0. x = 0 is a minimum for r < 0 (V ~ -r x^2) and a maximum
-# for r >= 0 (at r = 0, x1 merges into it). At an extremum V = -x^4 (ln x + 1/2), so E(x2) < 0 = E(0) exactly when
-# ln x2 > -1/2, i.e. r > F(e^{-1/2}) = -1/(2e). So:
-# - r = -1/(2e): first-order transition between x = 0 (phase I) and x2 = e^{-1/2} (phase II): x jumps, and dE0/da = -x^2
-#   jumps from 0 to -1/e.
-# - r = -e^{-3/2} (the minimum of F): x2 and x1 are born together as a metastable minimum and a maximum (a spinodal).
-#   The ground state is x = 0 on both sides, so E0 = 0 is analytic there: a potential phase transition, not a quantum one.
-#   (The metastable minimum's second derivative -2 / (4 ln x2 + 3) does diverge there, like (r + e^{-3/2})^{-1/2}.)
-# - r = 0: x = 0 turns from a (metastable) minimum to a maximum. x2 is analytic through it (it is the W_0 branch), so
+# The extrema at x > 0 are where F(x) = a (first figure): the maximum x1 < e^{-3/4} and the minimum x2 > e^{-3/4} for
+# -e^{-3/2} < a < 0, and only x2 for a >= 0. x = 0 is a minimum for a < 0 (V ~ -a x^2) and a maximum for a >= 0 (at
+# a = 0, x1 merges into it). At an extremum V = -x^4 (ln x + 1/2), so E(x2) < 0 = E(0) exactly when ln x2 > -1/2, i.e.
+# a > F(e^{-1/2}) = -1/(2e). So (for lambda_l > 0):
+# - a = a_crit,1st = -1/(2e): first-order transition between x = 0 (phase I) and x2 = e^{-1/2} (phase II): x jumps, and
+#   dE0/da = -x^2 jumps from 0 to -1/e.
+# - a = a_crit,cont = -e^{-3/2} (the minimum of F): x2 and x1 are born together as a metastable minimum and a maximum (a
+#   spinodal). The ground state is x = 0 on both sides, so E0 = 0 is analytic there: a potential phase transition, not a
+#   quantum one. (The metastable minimum's second derivative -2 / (4 ln x2 + 3) does diverge there, like
+#   (a + e^{-3/2})^{-1/2}.)
+# - a = 0: x = 0 turns from a (metastable) minimum to a maximum. x2 is analytic through it (it is the W_0 branch), so
 #   again only a potential phase transition.
 # On x2, e0' = -x2^2 (envelope theorem). Checked against brute-force minimisation and finite differences.
-r_FO_single_log = -1 / (2 * np.e)
-r_SP_single_log = a_over_c_CRIT_2  # -e^{-3/2}
+a_crit_1st_single_log = -1 / (2 * np.e)  # F(e^{-1/2})
+a_crit_cont_single_log = -np.exp(-1.5)  # the minimum of F
 PHASE_COLOR_NGS = np.array(plt.matplotlib.colors.to_rgb("gray"))
 
 
-def single_log_x2(r):
-    """The minimum x2 > e^{-3/4} of V4p8(., r) (nan for r < -e^{-3/2}, where it does not exist)."""
-    r = np.asarray(r, dtype=float)
+def single_log_x2(a):
+    """The minimum x2 > e^{-3/4} of V4p8(., a) (nan for a < -e^{-3/2}, where it does not exist)."""
+    a = np.asarray(a, dtype=float)
     with np.errstate(invalid="ignore"):
-        x2 = np.exp((lambertw(np.maximum(r, r_SP_single_log) * np.exp(0.5), 0).real - 0.5) / 2)
-    return np.where(r >= r_SP_single_log, x2, np.nan)
+        x2 = np.exp((lambertw(np.maximum(a, a_crit_cont_single_log) * np.exp(0.5), 0).real - 0.5) / 2)
+    return np.where(a >= a_crit_cont_single_log, x2, np.nan)
 
 
 def single_log_branch(x2, exists):
-    """Position, energy and derivative in r (e0') of a minimum: x2 where on_x2, else x = 0 (all zero), and nan where
+    """Position, energy and derivative in a (e0') of a minimum: x2 where on_x2, else x = 0 (all zero), and nan where
     the minimum does not exist."""
     def branch(on_x2):
         x, L = np.where(on_x2, x2, 1.0), np.log(np.where(on_x2, x2, 1.0))
@@ -477,21 +478,21 @@ def single_log_branch(x2, exists):
     return branch
 
 
-def single_log_minima(r):
+def single_log_minima(a):
     """(x, e0, e0') of the ground state and of the metastable minimum (nan where there is none), and
     whether the ground state is x2 (phase II)."""
-    x2 = single_log_x2(r)
-    in_II = r > r_FO_single_log
+    x2 = single_log_x2(a)
+    in_II = a > a_crit_1st_single_log
     with np.errstate(divide="ignore", invalid="ignore"):
-        ground = single_log_branch(x2, np.ones_like(r, bool))(in_II)
-        # metastable: x = 0 for -1/(2e) < r < 0, x2 for -e^{-3/2} <= r < -1/(2e)
-        meta = single_log_branch(x2, (r >= r_SP_single_log) & (r < 0))(~in_II)
+        ground = single_log_branch(x2, np.ones_like(a, bool))(in_II)
+        # metastable: x = 0 for -1/(2e) < a < 0, x2 for -e^{-3/2} <= a < -1/(2e)
+        meta = single_log_branch(x2, (a >= a_crit_cont_single_log) & (a < 0))(~in_II)
     return ground, meta, in_II
 
 
-def single_log_n_extrema(r):
+def single_log_n_extrema(a):
     """Number of extrema at x > 0."""
-    return np.select([r > 0, r >= r_SP_single_log], [1, 2], default=0)
+    return np.select([a > 0, a >= a_crit_cont_single_log], [1, 2], default=0)
 
 
 def single_log_phase_rgb(in_II, alpha=PHASE_ALPHA):
