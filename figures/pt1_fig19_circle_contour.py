@@ -1,4 +1,5 @@
-"""Fig. 19: the ground state of the potential (4.19) along the circle a^2 + b^2 = 0.6^2 around the origin.
+"""Fig. 19: the ground state of the potential (4.19) along the circle a^2 + b^2 = 0.6^2 around the origin, coloured by
+quantum phase (0, NZ) and hatched by potential phase.
 
 Writes output/1d_example_running_E0_circle.pdf."""
 import sys
@@ -14,10 +15,12 @@ from matplotlib.lines import Line2D
 from nearcrit import style
 from nearcrit.style import LINEWIDTH_IN, set_ylabel_top
 from nearcrit.toy_running import (
-    b_CRIT, B_WIDOM_END, CONTOUR_COLOR, decorate_along_contour, draw_contour, draw_ground_state_phase_diagram,
-    FAR_INSET_BOUNDS, ground_state, ground_state_derivatives, ground_state_third_derivatives, GS_HEIGHT_IN,
-    HATCH_COLOR, hatch_legend_handles, ln_y_widom, N_EXTREMA_HATCHES, n_minima_region, PEAK_INSET_LS, phase_color,
-    phase_legend_handles, shade_along_contour, TRANSITION_STYLE, transitions_along,
+    A_PM_STYLE, b_CRIT, B_WIDOM_END, CONTOUR_COLOR, draw_contour,
+    FAR_INSET_BOUNDS, ground_state, ground_state_derivatives,
+    ground_state_third_derivatives, GS_HEIGHT_IN,
+    ln_y_widom, PEAK_INSET_LS, shade_along_contour, TRANSITION_STYLE, transitions_along,
+    decorate_along_contour, draw_ground_state_phase_diagram, hatch_spans, phase_color, phase_legend_handles,
+    potential_phase_legend_handles,
 )
 
 style.use(amsmath=True)
@@ -110,11 +113,7 @@ def plot_ground_state_along(a_c, b_c, A, B, title, filename, color, ls, other_co
         _, y_bg, P_bg, _ = ground_state(a_bg, b_bg)
         inset.imshow(phase_color(y_bg, P_bg, b_bg)[None], extent=(*x_lim, 0, 1), transform=inset.get_xaxis_transform(),
                      aspect="auto", interpolation="nearest", zorder=0)
-        n_bg = n_minima_region(a_bg, b_bg)[1]
-        changes = np.flatnonzero(np.diff(n_bg)) + 1
-        for start, end in zip(np.concatenate(([0], changes)), np.concatenate((changes, [len(n_bg)]))):
-            inset.axvspan(x_bg[start], x_bg[end], facecolor="none", edgecolor=HATCH_COLOR,
-                          hatch=N_EXTREMA_HATCHES[n_bg[start]], lw=0, zorder=0.5)
+        hatch_spans(inset, th_bg - theta_0, a_bg, b_bg)
 
     i_continuous = [i for i, kind in transitions if kind == "continuous"]
     away = np.ones(n_theta, bool)
@@ -221,14 +220,15 @@ def plot_ground_state_along(a_c, b_c, A, B, title, filename, color, ls, other_co
         Line2D([], [], color=color, ls=ls, lw=1.5, label="Contour"),
         Line2D([], [], **{**TRANSITION_STYLE["first"], "lw": 1.5}, label="First-order transition"),
         Line2D([], [], **{**TRANSITION_STYLE["continuous"], "lw": 1.5}, label="Continuous transition"),
+        Line2D([], [], **{**A_PM_STYLE, "lw": 1.5}, label=r"$a_\pm(b)$"),
     ]
-    fig.legend(handles=line_handles, loc="upper center", fontsize=9, frameon=False, ncol=3, handlelength=2.5,
+    fig.legend(handles=line_handles, loc="upper center", fontsize=9, frameon=False, ncol=4, handlelength=2.5,
                columnspacing=1.5, bbox_to_anchor=(0.5, 1.0))
-    fig.legend(handles=phase_legend_handles(), loc="upper right", fontsize=9, frameon=False, ncol=3,
-               columnspacing=1.0, title="Quantum phase", title_fontsize=9, bbox_to_anchor=(0.42, 1 - 0.28 / GS_HEIGHT_IN))
-    fig.legend(handles=hatch_legend_handles(), loc="upper left", fontsize=9, frameon=False, ncol=4,
-               columnspacing=1.0, handleheight=1.4, title="Number of nontrivial extrema", title_fontsize=9,
-               bbox_to_anchor=(0.5, 1 - 0.28 / GS_HEIGHT_IN))
+    fig.legend(handles=phase_legend_handles(), loc="upper right", fontsize=9, frameon=False, ncol=2,
+               columnspacing=1.0, title="Quantum phase", title_fontsize=9, bbox_to_anchor=(0.3, 1 - 0.28 / GS_HEIGHT_IN))
+    fig.legend(handles=potential_phase_legend_handles(), loc="upper left", fontsize=9, frameon=False, ncol=6,
+               columnspacing=1.0, handleheight=1.4, handletextpad=0.5, title="Potential phase", title_fontsize=9,
+               bbox_to_anchor=(0.33, 1 - 0.28 / GS_HEIGHT_IN))
     style.savefig(fig, filename)
 
 

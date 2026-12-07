@@ -4,6 +4,8 @@ above and below the critical point.
 Fig. 17: the potential at points along each contour.
 Fig. 18: the phase diagram, x_min, E0 and its first three derivatives along the contours.
 
+Coloured by quantum phase (NZ throughout) and hatched by potential phase.
+
 Writes output/1d_example_running_crossover_potentials.pdf and output/1d_example_running_crossover.pdf."""
 import sys
 from pathlib import Path
@@ -19,10 +21,12 @@ from scipy.optimize import brentq
 from nearcrit import style as figstyle  # (the code below uses 'style' for line styles)
 from nearcrit.style import LINEWIDTH_IN, set_xlabel_right, set_ylabel_top
 from nearcrit.toy_running import (
-    a_minus, a_plus, A_PM_STYLE, all_extrema, b_CRIT, CONTOUR_COLOR, decorate_along_contour,
-    draw_ground_state_phase_diagram, EXTREMUM_MARKERS, first_order_a_P1_P2, ground_state, ground_state_derivatives,
-    ground_state_third_derivatives, GS_HEIGHT_IN, hatch_legend_handles, n_minima_region, phase_color,
-    phase_legend_handles, shade_along_contour, TRANSITION_STYLE, transitions_along, V4p17, V_curve,
+    a_minus, a_plus, A_PM_STYLE, all_extrema, b_CRIT, CONTOUR_COLOR,
+    EXTREMUM_MARKERS, first_order_a_P1_P2, ground_state, ground_state_derivatives,
+    ground_state_third_derivatives, GS_HEIGHT_IN, n_minima_region,
+    shade_along_contour, TRANSITION_STYLE, transitions_along, V4p17, V_curve,
+    decorate_along_contour, draw_ground_state_phase_diagram, phase_color, phase_legend_handles,
+    potential_phase_legend_handles,
 )
 
 figstyle.use(amsmath=True)
@@ -160,7 +164,7 @@ def crossover_point_color(theta, style):
     if style == "phase":
         a, b = np.exp(-1.5) + CO_RADIUS * np.cos(theta), b_CRIT + CO_RADIUS * np.sin(theta)
         _, y_g, P_g, _ = ground_state(a, b)
-        return phase_color(np.array(y_g), np.array(P_g), np.array(b), alpha=1.0)
+        return phase_color(np.array(y_g), np.array(P_g), np.array(b), line=True)
     return style[0]
 
 
@@ -188,22 +192,23 @@ def draw_crossover_potential(ax, theta, style, y_plot):
 
 POINT_MARKER = dict(marker="o", mec="k", mew=0.5, ms=4, ls="none", zorder=4)
 
-# Key, as in the ground state figures: the two contours and the transition line, then the phases and hatches present
-CO_KEY_IN = 0.86  # height of the key at the top
+# Key, as in the ground state figures: the two contours, the transition line and a_+-, then the phases and hatches present
+CO_KEY_IN = 1.0  # height of the key at the top (two rows of lines, then the phases and hatches)
 figCO.tight_layout(rect=(0, 0, 1, 1 - CO_KEY_IN / GS_HEIGHT_IN))
 line_handles = [
     Line2D([], [], lw=1.5, label=r"Contour 1, $-\pi/2 \le \theta \le \pi$", **CO_HALF_STYLES[0]),
     Line2D([], [], lw=1.5, label=r"Contour 2, $\pi \le \theta \le 3\pi/2$", **CO_HALF_STYLES[1]),
     Line2D([], [], **{**TRANSITION_STYLE["first"], "lw": 1.5}, label="First-order transition"),
+    Line2D([], [], **{**A_PM_STYLE, "lw": 1.5}, label=r"$a_\pm(b)$"),
     Line2D([], [], **CONTOUR_END_MARKER, label="Ends"),
 ]
-figCO.legend(handles=line_handles, loc="upper center", fontsize=9, frameon=False, ncol=4, handlelength=1.8,
+figCO.legend(handles=line_handles, loc="upper center", fontsize=9, frameon=False, ncol=3, handlelength=1.8,
              handletextpad=0.5, columnspacing=0.8, borderaxespad=0.2, bbox_to_anchor=(0.5, 1.0))
-figCO.legend(handles=phase_legend_handles()[1:], loc="upper right", fontsize=9, frameon=False, ncol=2,
-             columnspacing=1.0, title="Quantum phase", title_fontsize=9, bbox_to_anchor=(0.42, 1 - 0.3 / GS_HEIGHT_IN))
-figCO.legend(handles=[hatch_legend_handles()[n] for n in (1, 3)], loc="upper left", fontsize=9, frameon=False,
-             ncol=2, columnspacing=1.0, handleheight=1.4, title="Number of nontrivial extrema", title_fontsize=9,
-             bbox_to_anchor=(0.5, 1 - 0.3 / GS_HEIGHT_IN))
+figCO.legend(handles=phase_legend_handles(include_0=False), loc="upper right", fontsize=9, frameon=False,
+             title="Quantum phase", title_fontsize=9, bbox_to_anchor=(0.42, 1 - 0.44 / GS_HEIGHT_IN))
+figCO.legend(handles=potential_phase_legend_handles(["SC1", "I3", "II3"]), loc="upper left", fontsize=9,
+             frameon=False, ncol=3, columnspacing=1.0, handleheight=1.4, title="Potential phase", title_fontsize=9,
+             bbox_to_anchor=(0.5, 1 - 0.44 / GS_HEIGHT_IN))
 figstyle.savefig(figCO, "1d_example_running_crossover.pdf")
 
 # The potentials along the two contours of the crossover figure as small multiples: a row for each contour, one panel
@@ -248,8 +253,8 @@ for r, row in enumerate(CO_PANELS):
         if c < len(row) - 1:  # arrow to the next panel
             ax.annotate("", xy=(1.12, 0.5), xytext=(1.01, 0.5), xycoords="axes fraction",
                         arrowprops=dict(arrowstyle="-|>", color="0.3", lw=0.8, mutation_scale=7))
-# Key, beside the phase diagram: the contours, the first-order transition (and the potential at it on contour 2) and
-# the end points (the purple a_+- lines and the potentials at them are left to the caption); below, the quantum phases
+# Key, beside the phase diagram: the contours, the first-order transition (and the potential at it on contour 2), the
+# purple a_+- lines (and the potentials at them) and the end points; below, the quantum phases
 # (as the background of the phase diagram, and at full strength as the colours of the potentials) and the number of
 # extrema
 axKey.axis("off")
@@ -257,16 +262,17 @@ line_handles = [
     Line2D([], [], lw=1.5, label=r"Contour 1, $-\pi/2 \le \theta \le \pi$", **CO_HALF_STYLES[0]),
     Line2D([], [], lw=1.5, label=r"Contour 2, $\pi \le \theta \le 3\pi/2$", **CO_HALF_STYLES[1]),
     Line2D([], [], lw=1.5, color=TRANSITION_STYLE["first"]["color"], label="First-order transition"),
+    Line2D([], [], **{**A_PM_STYLE, "lw": 1.5}, label=r"$a_\pm(b)$"),
     Line2D([], [], **{**CONTOUR_END_MARKER, "ls": "-", "lw": 1.2}, label="Ends of the contours"),
 ]
 key_lines = axKey.legend(handles=line_handles, loc="upper left", fontsize=9, frameon=False, handlelength=2.2,
                          bbox_to_anchor=(0.0, 1.03))
 axKey.add_artist(key_lines)
-key_phases = axKey.legend(handles=phase_legend_handles()[1:], loc="lower left", fontsize=9, frameon=False, ncol=2,
-                          columnspacing=0.8, title="Quantum phase", title_fontsize=9, bbox_to_anchor=(0.0, 0.0),
+key_phases = axKey.legend(handles=phase_legend_handles(include_0=False), loc="lower left", fontsize=9,
+                          frameon=False, title="Quantum phase", title_fontsize=9, bbox_to_anchor=(0.0, 0.0),
                           borderaxespad=0.2)
 axKey.add_artist(key_phases)
-axKey.legend(handles=[hatch_legend_handles()[n] for n in (1, 3)], loc="lower right", fontsize=9, frameon=False,
-             ncol=2, columnspacing=0.8, handleheight=1.4, title="Number of nontrivial extrema", title_fontsize=9,
+axKey.legend(handles=potential_phase_legend_handles(["SC1", "I3", "II3"]), loc="lower right", fontsize=9,
+             frameon=False, ncol=3, columnspacing=0.8, handleheight=1.4, title="Potential phase", title_fontsize=9,
              bbox_to_anchor=(1.0, 0.0), borderaxespad=0.2)
 figstyle.savefig(figCOV, "1d_example_running_crossover_potentials.pdf")

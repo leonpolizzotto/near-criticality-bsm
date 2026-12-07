@@ -248,35 +248,35 @@ def ln_y_widom(b):
     return (-5 + np.sqrt(9 - 16 * b)) / 4
 
 
-# Ground state phases. P0 (y = 0) is separated from the y > 0 minima everywhere by a transition, so it gets its own
-# colour. P1 and P2 are only told apart by the size of y: they are distinct across the first-order line, but connected
-# around the critical point (like liquid and gas), so their colours blend in ln y, about the Widom line above b_CRIT
-# and about ln y = -3/4 (the critical point) below. They then jump across the first-order line, by less towards the
-# critical point, and fade into each other beyond it.
+# Phase colours. PHASE_COLORS and PHASE_ALPHA are also those of the single-log figure (C1 and C2 for its phases I and
+# II). For the two-log potential the quantum phases are 0 (ground state at y = 0, P0) and NZ (ground state at y > 0):
+# the inner and outer minima P1 and P2 are only told apart by the size of y, distinct across the first-order line but
+# connected round the critical point (like liquid and gas), so they are the ground-state branches I and II of the one
+# phase NZ, with a single colour.
 PHASE_COLORS = {P: np.array(plt.matplotlib.colors.to_rgb(c)) for P, c in ((0, "C0"), (1, "C1"), (2, "C2"))}
 PHASE_ALPHA = 0.55  # strength of the colours over white
-WIDOM_WIDTH = 0.4  # width of the P1/P2 blend in ln y
 # Number of extrema as hatching, one line direction per extremum
 N_EXTREMA_HATCHES = ["", "//", "xx", "xxxx----"]
 HATCH_COLOR = "0.5"
 
 
-def phase_color(y, P, b, alpha=PHASE_ALPHA):
-    """RGB colour of the ground state with position y and label P at b (arrays of the same shape); alpha = 1 gives the
-    full-strength colour, for lines."""
-    ln_y_centre = ln_y_widom(np.clip(b, b_CRIT, B_WIDOM_END))  # -3/4 below b_CRIT
-    with np.errstate(divide="ignore"):
-        s = 0.5 * (1 + np.tanh((np.log(np.where(P > 0, y, 1.0)) - ln_y_centre) / WIDOM_WIDTH))[..., None]
-    rgb = np.where((P == 0)[..., None], PHASE_COLORS[0], (1 - s) * PHASE_COLORS[1] + s * PHASE_COLORS[2])
-    return 1 - alpha * (1 - rgb)
+# Quantum phase colours of the two-log potential: backgrounds (under the hatching), and full strength for lines
+BG_0 = 1 - PHASE_ALPHA * (1 - PHASE_COLORS[0])
+BG_NZ = 1 - PHASE_ALPHA * (1 - PHASE_COLORS[2])
+LINE_0, LINE_NZ = PHASE_COLORS[0], PHASE_COLORS[2]
 
 
-PHASE_NAMES = {0: "0", 1: "I", 2: "II"}  # quantum phases: P0 is 0, P1 is I, P2 is II
+def phase_color(y, P, b, line=False):
+    """RGB colour of the quantum phase of the ground state with label P (0 for P0, NZ for P1 and P2), as a background
+    or, with line=True, at full strength for lines. y and b are not used; they are passed so that a colouring that
+    depends on them can be swapped in."""
+    c0, cNZ = (LINE_0, LINE_NZ) if line else (BG_0, BG_NZ)
+    return np.where((np.asarray(P) == 0)[..., None], c0, cNZ)
 
 
-def phase_legend_handles():
-    """Legend handles for the quantum phases 0, I, II."""
-    return [Patch(color=1 - PHASE_ALPHA * (1 - PHASE_COLORS[P]), label=PHASE_NAMES[P]) for P in range(3)]
+def phase_legend_handles(include_0=True):
+    """Legend handles for the quantum phases 0 (if include_0) and NZ."""
+    return [Patch(color=c, label=name) for c, name in ((BG_0, "0"), (BG_NZ, "NZ")) if include_0 or name != "0"]
 
 
 def hatch_legend_handles():
@@ -345,14 +345,67 @@ def transitions_along(a, b, P, E):
     return transitions
 
 
+# Potential phases of the two-log potential, as hatching. The number of line directions is the number of nontrivial
+# extrema (none, //, xx, and three directions, as N_EXTREMA_HATCHES), and the two phases with three extrema are told
+# apart by the third direction: vertical for I3 (inner minimum global), horizontal for II3 (outer minimum global). 02
+# and II2 share their hatching, as they differ in colour.
+POTENTIAL_PHASES = ["00", "02", "II2", "SC1", "I3", "II3"]  # in the order of the legend
+POTENTIAL_PHASE_QUANTUM = {"00": 0, "02": 0, "II2": 2, "SC1": 2, "I3": 2, "II3": 2}  # P of a ground state in it
+POTENTIAL_PHASE_HATCHES = {"00": "", "02": "xx", "II2": "xx", "SC1": "//", "I3": "xxxx||||", "II3": "xxxx----"}
+
+
+def potential_phase(a, b):
+    """Index into POTENTIAL_PHASES at each (a, b): the number of extrema, and for two or three of them which minimum
+    is global (from the ground state label)."""
+    n = n_minima_region(a, b)[1]
+    P = ground_state(a, b)[2]
+    names = np.select([n == 0, n == 1, (n == 2) & (P == 0), n == 2, (n == 3) & (P == 1)],
+                      ["00", "SC1", "02", "II2", "I3"], default="II3")
+    return np.vectorize(POTENTIAL_PHASES.index)(names)
+
+
+def _a_first_order(b):
+    """a on the first-order lines at b: (a on P0/P2, for b < 0; a on P1/P2, for 0 < b <= b_crit), each 0 where that
+    line is absent, interpolated on the curves above (both are monotonic in b)."""
+    a02 = np.interp(b, b_first_order_P0_P2[::-1], a_first_order_P0_P2[::-1], right=0.0)  # b decreasing from 0
+    a12 = np.interp(b, b_first_order_P1_P2, a_first_order_P1_P2, left=0.0)
+    return np.where(b < 0, a02, 0.0), np.where((b > 0) & (b <= b_CRIT), a12, 0.0)
+
+
+def potential_phase_bands(a_lim, b_lim):
+    """The potential phases as bands (b, a from, a to, phase name) for fill_betweenx, bounded by the exact curves:
+    a_+-(b), a = 0 and the first-order lines."""
+    b_upper = np.array([b_CRIT, b_lim[1]])
+    b_middle = np.linspace(b0, b_CRIT, 1000)
+    b_lower = np.linspace(b_lim[0], b0, 2000)
+    a12_mid = _a_first_order(b_middle)[1]
+    a02_low, a12_low = _a_first_order(b_lower)
+    a02_low = np.maximum(a02_low, a_minus(b_lower))
+    return [
+        (b_upper, a_lim[0], 0, "00"),
+        (b_upper, 0, a_lim[1], "SC1"),
+        (b_middle, a_lim[0], 0, "00"),
+        (b_middle, 0, a_minus(b_middle), "SC1"),
+        (b_middle, a_minus(b_middle), a12_mid, "I3"),
+        (b_middle, a12_mid, a_plus(b_middle), "II3"),
+        (b_middle, a_plus(b_middle), a_lim[1], "SC1"),
+        (b_lower, a_lim[0], a_minus(b_lower), "00"),
+        (b_lower, a_minus(b_lower), a02_low, "02"),
+        (b_lower, a02_low, 0, "II2"),
+        (b_lower, 0, a12_low, "I3"),
+        (b_lower, a12_low, a_plus(b_lower), "II3"),
+        (b_lower, a_plus(b_lower), a_lim[1], "SC1"),
+    ]
+
+
 def draw_ground_state_phase_diagram(ax, a_lim=a_lim_gs, b_lim=b_lim_gs, lw=1.5, ms=4):
-    """The (a, b) plane coloured by the ground state phase and hatched by the number of extrema, with the extrema count
+    """The (a, b) plane coloured by the quantum phase and hatched by the potential phase, with the extrema count
     lines, the ground state transitions, the critical point and the triple point."""
     ax.imshow(PHASE_IMAGE, origin="lower", extent=(*a_lim_gs, *b_lim_gs), aspect="auto", interpolation="nearest",
               zorder=0)
-    for b_band, a_from, a_to, n in n_extrema_bands(a_lim_gs, b_lim_gs):
-        ax.fill_betweenx(b_band, a_from, a_to, facecolor="none", edgecolor=HATCH_COLOR, hatch=N_EXTREMA_HATCHES[n],
-                         lw=0, zorder=0.5)
+    for b_band, a_from, a_to, name in potential_phase_bands(a_lim_gs, b_lim_gs):
+        ax.fill_betweenx(b_band, a_from, a_to, facecolor="none", edgecolor=HATCH_COLOR,
+                         hatch=POTENTIAL_PHASE_HATCHES[name], lw=0, zorder=0.5)
     format_phase_diagram(ax, a_lim, b_lim, tick_b0=False)
     draw_extrema_count_lines(ax, b_lim_gs, A_PM_STYLE, EXTREMA_LINE_STYLE)
     ax.plot(a_first_order_P1_P2, b_first_order_P1_P2, color="k", lw=lw)
@@ -360,6 +413,12 @@ def draw_ground_state_phase_diagram(ax, a_lim=a_lim_gs, b_lim=b_lim_gs, lw=1.5, 
     ax.plot([0, 0], [0, b_lim_gs[1]], color="k", ls="--", lw=lw)
     ax.plot(np.exp(-1.5), b_CRIT, "o", color="k", ms=ms)  # critical point
     ax.plot(0, 0, "o", color="k", mfc="white", ms=ms, zorder=3)  # triple point (critical end point, see above)
+
+
+def potential_phase_legend_handles(names=POTENTIAL_PHASES):
+    """Legend handles for the potential phases: the colour of their quantum phase, with their hatching."""
+    return [Patch(facecolor=BG_0 if POTENTIAL_PHASE_QUANTUM[name] == 0 else BG_NZ, edgecolor=HATCH_COLOR,
+                  hatch=POTENTIAL_PHASE_HATCHES[name], lw=0.5, label=name) for name in names]
 
 
 # Third derivatives of E0, differentiating the Hessian above with D = b - H(y), H'(y) = -h / y, h = 3/2 + 2 ln y:
@@ -393,20 +452,25 @@ def draw_contour(ax, a_c, b_c, A, B, color, ls, n_theta=4001):
 THETA_TICK_LABELS = {-1: r"$-\pi/2$", 0: r"$0$", 1: r"$\pi/2$", 2: r"$\pi$", 3: r"$3\pi/2$"}
 
 
-def decorate_along_contour(ax, theta, a, b, transitions):
-    """Background of a panel against theta along a contour: hatched by the number of extrema at each point, with
-    lines where it changes (purple at a_+-(b), grey at a = 0) and at the ground state transitions (black: solid first
-    order, dashed continuous), a zero line, and the theta axis. The phase colours are added by shade_along_contour once
-    the limits are set."""
-    region, n_minima = n_minima_region(a, b)
-    region_crossings = np.flatnonzero(np.diff(region)) + 1
-    count_changes = np.flatnonzero(np.diff(n_minima)) + 1
-    edges = np.concatenate(([theta[0]], 0.5 * (theta[1:] + theta[:-1]), [theta[-1]]))
-    theta_between = lambda i: 0.5 * (theta[i - 1] + theta[i])
-    for start, end in zip(np.concatenate(([0], region_crossings)), np.concatenate((region_crossings, [len(theta)]))):
+def hatch_spans(ax, x, a, b):
+    """Hatch a panel against x (a contour parameter, at the points (a, b)) by potential phase, as vertical spans."""
+    phase = potential_phase(a, b)
+    changes = np.flatnonzero(np.diff(phase)) + 1
+    edges = np.concatenate(([x[0]], 0.5 * (x[1:] + x[:-1]), [x[-1]]))
+    for start, end in zip(np.concatenate(([0], changes)), np.concatenate((changes, [len(x)]))):
         ax.axvspan(edges[start], edges[end], facecolor="none", edgecolor=HATCH_COLOR,
-                   hatch=N_EXTREMA_HATCHES[n_minima[start]], lw=0, zorder=0.5)
-    for i in count_changes:  # crossing a = 0 or a_+-(b)
+                   hatch=POTENTIAL_PHASE_HATCHES[POTENTIAL_PHASES[phase[start]]], lw=0, zorder=0.5)
+
+
+def decorate_along_contour(ax, theta, a, b, transitions):
+    """Background of a panel against theta along a contour: hatched by the potential phase at each point, with lines
+    where the number of extrema changes (purple at a_+-(b), grey at a = 0) and at the ground state transitions (black:
+    solid first order, dashed continuous), a zero line, and the theta axis. The phase colours are added by
+    shade_along_contour once the limits are set."""
+    hatch_spans(ax, theta, a, b)
+    n_minima = n_minima_region(a, b)[1]
+    theta_between = lambda i: 0.5 * (theta[i - 1] + theta[i])
+    for i in np.flatnonzero(np.diff(n_minima)) + 1:  # crossing a = 0 or a_+-(b)
         ax.axvline(theta_between(i), zorder=1, **(EXTREMA_LINE_STYLE if a[i - 1] * a[i] <= 0 else A_PM_STYLE))
     for i, kind in transitions:
         ax.axvline(theta_between(i), zorder=2, **TRANSITION_STYLE[kind])

@@ -11,3 +11,6 @@ __pycache__/
 *.pyc
 .venv/
 data/*.partial.npz
+# Alternative (unadopted) versions of figures, kept locally only
+*_alt.py
+*_alt.pdf
