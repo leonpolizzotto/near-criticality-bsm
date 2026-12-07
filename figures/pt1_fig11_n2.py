@@ -41,7 +41,7 @@ ax.set_xlim(0, x[-1])
 ax.set_ylim(-0.05, 0.62)   # room above the maximum for the legend
 ax.set_xticks([x_star, 1], [r"$1/e$", r"$1$"])
 ax.set_yticks([1 / np.e], [r"$1/e$"])
-set_xlabel_right(ax, r"$x$")
+set_xlabel_right(ax, r"$z$")
 set_ylabel_top(ax, r"$n^2$")
 ax.legend(loc="upper center", ncol=2, frameon=False, fontsize=9, handlelength=1.8, columnspacing=1.2)
 
