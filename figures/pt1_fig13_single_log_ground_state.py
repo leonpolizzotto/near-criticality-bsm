@@ -23,6 +23,10 @@ from nearcrit.toy_running import (
 style.use(amsmath=True)
 plt.rcParams["hatch.linewidth"] = 0.3
 
+# lambda_l = 0, where V vanishes identically: the edge of the NGS region, which is not a first-order transition (at
+# finite a it is the single point m_h0^2 = lambda_l = 0), so it gets a style of its own.
+LAMBDA_ZERO_STYLE = dict(color="k", lw=1.2, ls=(0, (6, 2, 1.5, 2)))
+
 
 def set_a_ticks(ax):
     """Ticks at a_crit,cont = -e^{-3/2} (the spinodal), a_crit,1st = F(e^{-1/2}) = -1/(2e) (the transition) and 0, the
@@ -34,11 +38,11 @@ def set_a_ticks(ax):
     set_xlabel_right(ax, r"$a$")
 
 
-def plot_single_log_ground_state(a_range, lam_contour, filename, a_lim=(-0.4, 0.3), lam_lim=(-0.6, 1.3),
-                                 color=CONTOUR_COLOR, n_a=4001):
+def plot_single_log_ground_state(a_range, lam_contour, filename, lam_lim=(-0.6, 1.3), color=CONTOUR_COLOR, n_a=4001):
     """The (a, lambda_l) phase diagram with the line lambda_l = lam_contour, a in a_range, and the ground state along
-    it."""
-    height = GS_HEIGHT_IN - 2.1  # the circle figure without its bottom row
+    it. Every panel spans a_range, so the contour runs across the whole phase diagram."""
+    dh = 0.2  # the second row of the line legend
+    height = GS_HEIGHT_IN - 2.1 + dh  # the circle figure without its bottom row, plus that legend row
     axes = plt.figure(figsize=(LINEWIDTH_IN, height)).subplot_mosaic([["PD", "x"], ["E", "dE"]])
     fig = axes["PD"].figure
     axPD, axX, axE, axdE = (axes[k] for k in ("PD", "x", "E", "dE"))
@@ -46,6 +50,7 @@ def plot_single_log_ground_state(a_range, lam_contour, filename, a_lim=(-0.4, 0.
     # Phase diagram. V = lambda_l V4p8(x, a): the extrema at x > 0 depend on a alone (minima and maxima swap with the
     # sign of lambda_l), so every boundary is vertical. For lambda_l > 0 the ground state jumps at a_crit,1st; for
     # lambda_l < 0 there is none (NGS).
+    a_lim = a_range
     (a_lo, a_hi), (lam_lo, lam_hi) = a_lim, lam_lim
     phase_rects = [
         ((a_lo, a_hi), (lam_lo, 0), 1 - PHASE_ALPHA * (1 - PHASE_COLOR_NGS)),
@@ -61,11 +66,11 @@ def plot_single_log_ground_state(a_range, lam_contour, filename, a_lim=(-0.4, 0.
     axPD.plot([0, 0], lam_lim, **EXTREMA_LINE_STYLE)  # x = 0 turns from minimum to maximum
     axPD.plot([a_crit_cont_single_log] * 2, lam_lim, **A_PM_STYLE)  # spinodal: metastable minimum and maximum
     axPD.plot([a_crit_1st_single_log] * 2, [0, lam_hi], color="k", lw=1.5)  # first order, I <-> II
-    axPD.plot(a_lim, [0, 0], color="k", lw=1.5)  # lambda_l = 0: the edge of the region with no ground state
+    axPD.plot(a_lim, [0, 0], zorder=2, **LAMBDA_ZERO_STYLE)  # lambda_l = 0: the edge of the region with no ground state
     # the contour, with a dot at its start and an arrow showing its direction (as draw_contour)
     a_line = np.array(a_range)
     axPD.plot(a_line, [lam_contour, lam_contour], color=color, lw=1.5)
-    axPD.plot(a_line[0], lam_contour, "o", color=color, ms=3.5, zorder=4)
+    axPD.plot(a_line[0], lam_contour, "o", color=color, ms=3.5, zorder=4, clip_on=False)  # on the left edge
     a_arrow = a_line[0] + 0.8 * np.diff(a_line)[0]  # in phase II, clear of the boundaries
     axPD.annotate("", xy=(a_arrow, lam_contour), xytext=(a_arrow - 1e-3, lam_contour),
                   arrowprops=dict(arrowstyle="-|>", color=color, lw=1.5, mutation_scale=10))
@@ -116,22 +121,23 @@ def plot_single_log_ground_state(a_range, lam_contour, filename, a_lim=(-0.4, 0.
     axX.set_ylim(-0.05 * x_top, x_top)
     axX.set_yticks([0, np.exp(-0.5)], [r"$0$", r"$e^{-1/2}$"])  # where x jumps to at the transition
 
-    fig.tight_layout(rect=(0, 0, 1, 1 - 0.79 / height))  # the legends take the top 0.79 in
+    fig.tight_layout(rect=(0, 0, 1, 1 - (0.79 + dh) / height))  # the legends take the top 0.79 + dh in
     line_handles = [
         Line2D([], [], color=color, lw=1.5, label=rf"Contour ($\lambda_\text{{l}} = {lam_contour:g}$)"),
         Line2D([], [], color=color, lw=1.2, ls=(0, (1, 1.5)), label="Metastable minimum"),
         Line2D([], [], **{**TRANSITION_STYLE["first"], "lw": 1.5}, label="First-order transition"),
+        Line2D([], [], **LAMBDA_ZERO_STYLE, label="Quantum phase–NGS boundary"),
     ]
-    fig.legend(handles=line_handles, loc="upper center", fontsize=9, frameon=False, ncol=3, handlelength=2.5,
+    fig.legend(handles=line_handles, loc="upper center", fontsize=9, frameon=False, ncol=2, handlelength=2.5,
                columnspacing=1.5, bbox_to_anchor=(0.5, 1.0))
     phase_handles = [Patch(color=single_log_phase_rgb(False), label="I"), Patch(color=single_log_phase_rgb(True), label="II"),
                      Patch(color=1 - PHASE_ALPHA * (1 - PHASE_COLOR_NGS), label="NGS")]
     fig.legend(handles=phase_handles, loc="upper right", fontsize=9, frameon=False, ncol=3, columnspacing=1.0,
-               title="Quantum phase", title_fontsize=9, bbox_to_anchor=(0.42, 1 - 0.28 / height))
+               title="Quantum phase", title_fontsize=9, bbox_to_anchor=(0.42, 1 - (0.28 + dh) / height))
     fig.legend(handles=hatch_legend_handles()[:3], loc="upper left", fontsize=9, frameon=False, ncol=3,
                columnspacing=1.0, handleheight=1.4, title="Number of nontrivial extrema", title_fontsize=9,
-               bbox_to_anchor=(0.5, 1 - 0.28 / height))
+               bbox_to_anchor=(0.5, 1 - (0.28 + dh) / height))
     style.savefig(fig, filename)
 
 
-plot_single_log_ground_state((-0.3, 0.12), 1.0, "1d_example_running_1_E0.pdf", a_lim=(-0.35, 0.2))
+plot_single_log_ground_state((-0.3, 0.12), 1.0, "1d_example_running_1_E0.pdf")

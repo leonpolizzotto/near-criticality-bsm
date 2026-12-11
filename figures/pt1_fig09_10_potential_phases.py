@@ -29,7 +29,7 @@ potential_phases = [
     ],
     [
         (1.0, 0.0, r"Transition 1$\to$NGS1" "\n" r"$\mu^2>0,\ \lambda=0$"),
-        (0.0, 0.0, "Double Critical Point\n" r"$\mu^2=0,\ \lambda=0$"),
+        (0.0, 0.0, "Multicritical Point\n" r"$\mu^2=0,\ \lambda=0$"),
         (-1.0, 0.0, r"Transition 2$\to$NGS0" "\n" r"$\mu^2<0,\ \lambda=0$"),
     ],
     [
