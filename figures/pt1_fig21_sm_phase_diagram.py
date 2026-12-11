@@ -1,11 +1,15 @@
 """Fig. 21: the SM phase diagram (fig. 4 of arXiv:1307.3536) redrawn in terms of the weak-scale couplings: x axis
-x = lambda_0 - lambda_c(y0_best), y axis y_0 = y_t(M_t), with lambda_0 = lambda(M_t).
+x = lambda_0 - lambda_c(y0_hat, a_s), y axis y_0 = y_t(M_t), with lambda_0 = lambda(M_t).
 
-lambda_c(y_0) is the linearised stability bound, eq. (2.42) of the paper; on the x axis it is always evaluated at the
-best-fit y_0 = 0.93690, so x is lambda_0 shifted by a constant. The figure shows contours of
-u_stab = lambda_0 - lambda_c(y_0) = x - 0.734 (y_0 - 0.93690), eq. (2.44): u_stab = 0 (solid blue) and
-|u_stab| = 10^-1, 10^-2 (dashed blue). These are tilted lines, parallel to the linearised stability bound. Also shown
-are the 68% and 95% CL ellipses of (lambda_0, y_0).
+lambda_c(y_0, a_s) = 0.13164 + 0.748 (y_0 - y0_hat) - 1.205 (a_s - 0.1180) is the affine stability bound of the
+paper (eq. SM-stability-coupling-fit), with y0_hat = 0.93191 at the PDG 2024 benchmark. On the x axis it is evaluated
+at y0_hat, so u_stab = lambda_0 - lambda_c(y_0, a_s) = x - 0.748 (y_0 - y0_hat) for every a_s. The figure shows
+contours of u_stab: u_stab = 0 (solid blue) and |u_stab| = 10^-1, 10^-2 (dashed blue), tilted lines parallel to the
+stability bound. The phase regions are from the running at a_s = 0.1180, M_t = 172.4 GeV.
+
+Also shown are the 68% and 95% CL ellipses of the benchmark, from the errors of M_h, M_t and a_s propagated linearly
+(uncorrelated). a_s moves the point in y_0 (through the matching of y_t) and in x (through its direct effect on
+lambda_c), so the distance of the ellipses from u_stab = 0 reflects the full sigma_u of the text.
 
 Reads data/sm_weak_grid.npz (made by compute/sm_weak_grid.py). Writes output/sm_weak_phase_diagram_decades.pdf.
 """
@@ -18,7 +22,8 @@ import numpy as np
 import matplotlib.pyplot as plt
 
 from nearcrit import style
-from nearcrit.sm_rge import DMH, DMT, LAMC_BEST, STABILITY_FROM_LAMBDA_EFF, U_BEST, Y0_BEST, lambda_c
+from nearcrit.sm_rge import (AS_REF, DAS_REF, DLAMC_DY0, DMH_REF, DMT_REF, LAMC_BEST, MH_REF, MT_REF,
+                             STABILITY_FROM_LAMBDA_EFF, U_BEST, Y0_BEST, couplings_at_ref, lambda_c)
 from nearcrit.style import LINEWIDTH_IN
 
 style.use()
@@ -37,12 +42,18 @@ def load():
     return {p: {k[len(p) + 1:]: data[k] for k in data.files if k.startswith(p + "_")} for p in ("wide", "zoom")}
 
 
+def plot_coords(Mh, Mt, a_s):
+    """The point (x, y_0) of the plot for the inputs (M_h, M_t, a_s): x = lambda_0 - lambda_c(y0_hat, a_s)."""
+    lam0, y0 = couplings_at_ref(Mh, Mt, a_s)
+    return np.array([lam0 - lambda_c(Y0_BEST, a_s), y0])
+
+
 def sm_ellipse(delta_chi2=2.30, n=200):
-    """CL region of (u, y_0) from eqs. (55) and (57), propagating the errors of M_t, alpha_3, M_h linearly."""
-    # Jacobian of (55), (57) with respect to (M_t, alpha_3 in units of its error, M_h).
-    J = np.array([[-0.00004, 0.0, 0.00206],
-                  [0.00556, -0.00042, 0.0]])
-    C = J @ np.diag([DMT**2, 1.0, DMH**2]) @ J.T
+    """CL region of (x, y_0), propagating the uncorrelated errors of M_h, M_t, a_s linearly."""
+    p0, sig = np.array([MH_REF, MT_REF, AS_REF]), np.array([DMH_REF, DMT_REF, DAS_REF])
+    J = np.column_stack([(plot_coords(*(p0 + h * e)) - plot_coords(*(p0 - h * e))) / (2 * h)
+                         for e, h in zip(np.eye(3), sig)])  # the map is affine, so this is exact
+    C = J @ np.diag(sig**2) @ J.T
     L = np.linalg.cholesky(C)
     phi = np.linspace(0, 2 * np.pi, n)
     dx = np.sqrt(delta_chi2) * L @ np.array([np.cos(phi), np.sin(phi)])
@@ -82,7 +93,7 @@ def u_stab(x, y0):
 def draw_decades(ax, exponents, labels):
     """Contours u_stab = 0 (solid) and u_stab = +-10^k for k in `exponents` (dashed), each labelled alongside.
 
-    The contours are straight lines, x = u_stab + 0.734 (y_0 - y0_best), drawn only where lambda_0 > 0. The label of
+    The contours are straight lines, x = u_stab + 0.748 (y_0 - y0_hat), drawn only where lambda_0 > 0. The label of
     the u_stab = v line sits next to it at y_0 = labels[v][0], on its upper-left ("above") or lower-right ("below")
     side, labels[v][1]. In the wide panel only +-10^-1 are drawn, since the tilted +-10^-2 lines merge with
     u_stab = 0 there; likewise +-10^-3 in the zoom.
@@ -95,11 +106,11 @@ def draw_decades(ax, exponents, labels):
     ax.contour(X, Y, U, levels=levels, colors=C_LAMC, zorder=2.7,
                linewidths=[1.2 if v == 0 else 0.7 for v in levels],
                linestyles=["-" if v == 0 else (0, (4, 2)) for v in levels])
-    angle = np.degrees(np.arctan2(1.0, 0.734))  # direction of the lines in data coordinates
+    angle = np.degrees(np.arctan2(1.0, DLAMC_DY0))  # direction of the lines in data coordinates
     for v in levels:
         y, side = labels[v]
         s = r"$u_{\rm stab}=0$" if v == 0 else rf"${'-' if v < 0 else ''}10^{{{int(round(np.log10(abs(v))))}}}$"
-        ax.text(v + 0.734 * (y - Y0_BEST), y, s, fontsize=8, color=C_LAMC, ha="center",
+        ax.text(v + DLAMC_DY0 * (y - Y0_BEST), y, s, fontsize=8, color=C_LAMC, ha="center",
                 va="bottom" if side == "above" else "top", rotation=angle, rotation_mode="anchor",
                 transform_rotates_text=True, zorder=3)
 
@@ -121,7 +132,7 @@ def plot_weak(data):
         ax.set_xlim(d["u"][0], d["u"][-1])
         ax.set_ylim(d["y0"][0] if name == "zoom" else 0, d["y0"][-1])
         draw_decades(ax, *DECADES[name])
-        ax.set_xlabel(r"$\lambda_0 - \lambda_c(y_0(M_t))$")
+        ax.set_xlabel(r"$\lambda_0 - \lambda_c(\hat y_0)$")
     for dchi2, color in ((5.99, "0.6"), (2.30, "0.25")):  # 95% and 68% CL
         ax2.fill(*sm_ellipse(dchi2), color=color, lw=0, zorder=3)
     ax2.annotate("SM best fit", xy=(U_BEST - 0.0015, Y0_BEST + 0.004), xytext=(-0.052, 0.956), ha="center", va="center",

@@ -17,8 +17,8 @@ from nearcrit.sm_rge import (
 def planck_scale_fit(Mh=MH0, Mt=MT0, alpha3=AS0):
     """lambda(M_Pl) and y_t(M_Pl) from the linear fits eqs. (61e) and (61d)."""
     dMh, dMt, das = Mh - MH0, Mt - MT0, (alpha3 - AS0) / DAS
-    lam = -0.0143 - 0.0066 * dMt + 0.0018 * das / 0.0007 + 0.0029 * dMh   # eq. (61e)
-    yt = 0.3825 + 0.0051 * dMt - 0.0021 * das / 0.0007                    # eq. (61d)
+    lam = -0.0143 - 0.0066 * dMt + 0.0018 * das + 0.0029 * dMh   # eq. (61e)
+    yt = 0.3825 + 0.0051 * dMt - 0.0021 * das                    # eq. (61d)
     return lam, yt
 
 

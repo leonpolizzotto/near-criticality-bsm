@@ -51,9 +51,9 @@ def weak_scale_couplings(Mh=MH0, Mt=MT0, alpha3=AS0, MW=MW0):
     dMh, dMt = Mh - MH0, Mt - MT0
     das, dmw = (alpha3 - AS0) / DAS, (MW - MW0) / DMW
     lam = 0.12604 + 0.00206 * dMh - 0.00004 * dMt                     # eq. (55)
-    yt = 0.93690 + 0.00556 * dMt - 0.00042 * das / 0.0007             # eq. (57)
-    g2 = 0.64779 + 0.00004 * dMt + 0.00011 * dmw / 0.014              # eq. (58)
-    gY = 0.35830 + 0.00011 * dMt - 0.00020 * dmw / 0.014              # eq. (59)
+    yt = 0.93690 + 0.00556 * dMt - 0.00042 * das                      # eq. (57)
+    g2 = 0.64779 + 0.00004 * dMt + 0.00011 * dmw                      # eq. (58)
+    gY = 0.35830 + 0.00011 * dMt - 0.00020 * dmw                      # eq. (59)
     g3 = 1.1666 + 0.00314 * das - 0.00046 * dMt                       # eq. (60)
     # Not given as fits in the paper (sec. 3.5 only quotes mb(mb) = 4.2 GeV and M_tau = 1.777 GeV):
     # tree-level y = sqrt(2) m / v with m_b(M_t) ~ 2.75 GeV. They barely affect the running.
@@ -365,26 +365,42 @@ def classify(run):
 
 
 # ---------------------------------------------------------------------------------------------------
-# The stability boundary near the SM, in the weak-scale couplings (eq. (2.42) of the paper)
+# The stability boundary near the SM, in the weak-scale couplings (part 1, sec. on the SM)
 # ---------------------------------------------------------------------------------------------------
 
+# The paper's benchmark inputs (PDG 2024, as in Hiller et al., arXiv:2401.08811): M_h, M_t (pole mass from
+# cross sections) and alpha_s^(5)(M_Z), with their experimental errors. The weak-scale couplings follow from them
+# with the matching fits eqs. (55), (57) above.
+MH_REF, DMH_REF = 125.20, 0.11
+MT_REF, DMT_REF = 172.4, 0.7
+AS_REF, DAS_REF = 0.1180, 0.0009
+T_REF = np.log(MT_REF)  # the weak scale mu = M_t of the benchmark
 
-def lambda_c(y0):
-    """The linearised stability bound lambda_c(y_0), eq. (2.42) of the paper."""
-    return 0.13521 + 0.734 * (y0 - 0.93690)
+# The affine stability surface through the critical inputs of table I of Hiller et al., eq. (SM-stability-mass-fit):
+# M_h^crit = 127.85 + DMH_DMT (M_t - 172.4) - DMH_DAS (a_s - 0.1180).
+DMH_DMT, DMH_DAS = 2.65 / 1.30, 2.65 / 0.0033
+LAMC_REF = 0.13164        # lambda_c at (y0_hat, a_s = 0.1180), eq. (SM-stability-coupling-fit)
+DLAMC_DY0 = 0.748         # d lambda_c / d y_0
+DLAMC_DAS = -1.205        # d lambda_c / d a_s at fixed y_0
 
 
-def u(lambda0, y0):
-    """The distance u = lambda_0 - lambda_c(y_0) from the stability bound."""
-    return lambda0 - lambda_c(y0)
+def lambda_c(y0, a_s=AS_REF):
+    """The linearised stability bound lambda_c(y_0, a_s), eq. (SM-stability-coupling-fit) of the paper."""
+    return LAMC_REF + DLAMC_DY0 * (y0 - Y0_BEST) + DLAMC_DAS * (a_s - AS_REF)
 
 
+def u(lambda0, y0, a_s=AS_REF):
+    """The coordinate u_stab = lambda_0 - lambda_c(y_0, a_s) transverse to the stability bound."""
+    return lambda0 - lambda_c(y0, a_s)
 
-# Best fits and errors of the weak-scale couplings, from the linear fits and table 2.
-LAM0_BEST = 0.12604                                    # eq. (55)
-DLAM0 = np.hypot(0.00206 * DMH, 0.00004 * DMT)         # eq. (55)
-Y0_BEST = 0.93690                                      # eq. (57)
-DY0 = np.hypot(0.00556 * DMT, 0.00042)                 # eq. (57); the alpha_3 term is per 1 sigma
-LAMC_BEST = lambda_c(Y0_BEST)                          # x = 0
-DLAMC = 0.734 * DY0                                    # error of lambda_c(y0_best) from that of y_0
-U_BEST = u(LAM0_BEST, Y0_BEST)                         # best-fit lambda_0 on the x axis
+
+def couplings_at_ref(Mh=MH_REF, Mt=MT_REF, a_s=AS_REF):
+    """(lambda_0, y_0) from the matching fits eqs. (55), (57)."""
+    x = weak_scale_couplings(Mh, Mt, a_s)
+    return x[LAM], np.sqrt(x[YT])
+
+
+# Benchmark weak-scale couplings and the horizontal coordinate of the benchmark point.
+LAM0_BEST, Y0_BEST = couplings_at_ref()                # 0.12618, 0.93191
+LAMC_BEST = lambda_c(Y0_BEST)                          # = LAMC_REF; x = lambda_0 - LAMC_BEST
+U_BEST = u(LAM0_BEST, Y0_BEST)                         # u_stab at the benchmark, ~ -5.46e-3
